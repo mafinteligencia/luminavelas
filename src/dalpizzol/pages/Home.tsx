@@ -111,11 +111,11 @@ const Hero = ({ onOpen }: { onOpen: (product: Product) => void }) => {
       setTypedHeadlineChars(typedChars);
       if (typedChars < HERO_HEADLINE_TEXT.length) {
         const nextCharacter = HERO_HEADLINE_TEXT[typedChars];
-        timer = window.setTimeout(typeNextCharacter, nextCharacter === "\n" ? 300 : 42);
+        timer = window.setTimeout(typeNextCharacter, nextCharacter === "\n" ? 150 : 24);
       }
     };
 
-    timer = window.setTimeout(typeNextCharacter, 450);
+    timer = window.setTimeout(typeNextCharacter, 260);
     return () => window.clearTimeout(timer);
   }, [reduceMotion]);
 
