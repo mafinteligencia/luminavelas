@@ -61,6 +61,18 @@ const weekdayLabel = (iso: string) =>
     .replace(/\./g, "")
     .replace(/^\w/, (c) => c.toUpperCase());
 
+const isBusinessDay = (iso: string) =>
+  new Date(iso + "T12:00:00").getDay() !== 0;
+
+const nextBusinessDates = (count = 4) => {
+  const dates: string[] = [];
+  for (let offset = 2; dates.length < count && offset < 20; offset += 1) {
+    const iso = addDays(offset);
+    if (isBusinessDay(iso)) dates.push(iso);
+  }
+  return dates;
+};
+
 const Field = ({
   label,
   children,
@@ -135,16 +147,32 @@ const Order = () => {
   }, [occasion]);
 
   const hasItems = lines.length > 0;
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (hasItems) return;
+    setD({
+      name: "",
+      date: "",
+      time: "",
+      mode: "retirada",
+      address: "",
+      notes: occasion ? "Ocasião: " + occasion : "",
+    });
+    setSent(false);
+  }, [hasItems, occasion]);
+
   const missing = [
     !d.date && "a data",
+    d.date && !isBusinessDay(d.date) && "uma data de segunda a sábado",
+    !d.time && "o horário",
     !d.name.trim() && "seu nome",
     d.mode === "entrega" && !d.address.trim() && "o endereço",
   ].filter(Boolean) as string[];
   const ready = hasItems && missing.length === 0;
   const step: 1 | 2 | 3 = !hasItems ? 1 : ready ? 3 : 2;
   const href = buildOrderMessage(lines, d);
-  const [sent, setSent] = useState(false);
-  const shortcuts = [2, 3, 5, 7].map((n) => addDays(n));
+  const shortcuts = useMemo(() => nextBusinessDates(), []);
 
   return (
     <>
@@ -344,7 +372,7 @@ const Order = () => {
               <div className="grid grid-cols-2 gap-3">
                 <Field
                   label="Data"
-                  hint={`Mínimo ${BRAND.leadTimeHours}h de antecedência.`}
+                  hint={`Mínimo ${BRAND.leadTimeHours}h de antecedência. Atendimento de segunda a sábado.`}
                 >
                   <div className="relative">
                     <IconCalendarHeart className="w-[18px] h-[18px] text-marrom absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -357,7 +385,7 @@ const Order = () => {
                     />
                   </div>
                 </Field>
-                <Field label="Horário">
+                <Field label="Horário" hint="Escolha um horário entre 9h e 19h.">
                   <select
                     value={d.time}
                     onChange={(e) => up({ time: e.target.value })}
@@ -452,21 +480,29 @@ const Order = () => {
                 Ao continuar, abrimos o WhatsApp com o seu pedido pronto.
                 Valores e disponibilidade são confirmados pela {BRAND.name}.
               </p>
-              <LinkButton
-                full
-                variant="whatsapp"
-                className={cn(
-                  "mt-4 h-[52px] text-[14px]",
-                  !ready && "opacity-50 pointer-events-none",
-                )}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-disabled={!ready}
-                onClick={() => setSent(true)}
-              >
-                <WhatsAppIcon /> Enviar pedido pelo WhatsApp
-              </LinkButton>
+              {ready ? (
+                <LinkButton
+                  full
+                  variant="whatsapp"
+                  className="mt-4 h-[52px] text-[14px]"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setSent(true)}
+                >
+                  <WhatsAppIcon /> Enviar pedido pelo WhatsApp
+                </LinkButton>
+              ) : (
+                <Button
+                  full
+                  variant="whatsapp"
+                  className="mt-4 h-[52px] text-[14px]"
+                  type="button"
+                  disabled
+                >
+                  <WhatsAppIcon /> Enviar pedido pelo WhatsApp
+                </Button>
+              )}
             </div>
           </motion.div>
         </div>
