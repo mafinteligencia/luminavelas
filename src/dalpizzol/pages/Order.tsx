@@ -164,6 +164,7 @@ const Order = () => {
 
   const missing = [
     !d.date && "a data",
+    d.date && d.date < minDate && "uma data dentro do prazo mínimo",
     d.date && !isBusinessDay(d.date) && "uma data de segunda a sábado",
     !d.time && "o horário",
     !d.name.trim() && "seu nome",
