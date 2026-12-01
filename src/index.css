@@ -296,11 +296,14 @@
 
   .hero-marquee-mask {
     --hero-visible-count: 5;
-    width: min(100vw, 1440px);
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
   }
 
   .hero-marquee-item {
-    width: calc(min(100vw, 1440px) / var(--hero-visible-count));
+    width: calc(100vw / var(--hero-visible-count));
   }
 
   .hero-marquee-image-frame {
