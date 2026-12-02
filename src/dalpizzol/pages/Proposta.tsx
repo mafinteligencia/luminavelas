@@ -1,603 +1,416 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import {
-  AnimatePresence,
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
-import { cn } from "@/lib/utils";
-import { BRAND } from "../data";
-import { FloralPattern } from "../Pattern";
-import { Words } from "../motion";
-import { IconChevronRight, IconClose, IconSparkle } from "../icons";
-import { HOTSPOTS, SLIDES, type Slide } from "../proposta/content";
+  ArrowDown,
+  ArrowRight,
+  Check,
+  CreditCard,
+  MapPin,
+  Megaphone,
+  MessageCircle,
+  QrCode,
+  Sparkles,
+  Tag,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import logo from "@/assets/dalpizzol/logo-oficial.webp";
+import heroCake from "@/assets/dalpizzol/bolo-camadas.webp";
 
-/* =====================================================
-   Proposta 2026 — Dalpizzol · Performance Local
-   Mapa 3D interativo. A peça 1 é o mapa; cada ponto abre
-   uma das 5 peças em tela cheia. Nenhum texto fora das
-   peças — só o cromo de navegação. Rota privada (noindex).
-   ===================================================== */
-
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-const useIsWide = () => {
-  const [wide, setWide] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(min-width: 768px)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const on = () => setWide(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-};
-
-const slideIndex = (id: string) => SLIDES.findIndex((s) => s.id === id);
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/* ---------- Peça responsiva: 16:9 no desktop, 9:16 no celular ---------- */
-const PieceImg = ({
-  slide,
-  className = "",
-  priority = false,
-  fade = true,
-}: {
-  slide: Slide;
-  className?: string;
-  priority?: boolean;
-  /** false no deck: a peça já entra pela transição, sem blur-in próprio */
-  fade?: boolean;
-}) => {
-  const [loaded, setLoaded] = useState(!fade);
-  return (
-    <picture className="block w-full h-full">
-      <source media="(min-width: 768px)" srcSet={slide.wide} />
-      <img
-        src={slide.tall}
-        alt={`${slide.title} — ${slide.caption}`}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        className={cn(
-          "block w-full h-full transition-[opacity,filter] duration-700 ease-out",
-          loaded ? "opacity-100 blur-0" : "opacity-0 blur-md",
-          className,
-        )}
-      />
-    </picture>
-  );
-};
-
-/* =====================================================
-   Transições — fatia de bolo e brigadeiro
-   A peça que entra é "cortada" como uma fatia que gira a
-   partir do centro (fatia) ou cresce como um brigadeiro
-   redondo (brigadeiro). A que sai fica embaixo, escurecendo.
-   ===================================================== */
-const wedge = (t: number, dir: 1 | -1) => {
-  if (t >= 1) return "polygon(-50% -50%, 150% -50%, 150% 150%, -50% 150%)";
-  const pts = ["50% 50%"];
-  const steps = 40;
-  const sweep = 360 * t;
-  for (let i = 0; i <= steps; i++) {
-    const a = ((-90 + dir * ((sweep * i) / steps)) * Math.PI) / 180;
-    pts.push(
-      `${(50 + 110 * Math.cos(a)).toFixed(2)}% ${(50 + 110 * Math.sin(a)).toFixed(2)}%`,
-    );
-  }
-  return `polygon(${pts.join(",")})`;
-};
-
-const Reveal = ({
-  mode,
-  dir,
-  children,
-}: {
-  mode: Slide["reveal"];
-  dir: 1 | -1;
-  children: React.ReactNode;
-}) => {
-  const reduce = useReducedMotion();
-  const t = useMotionValue(reduce ? 1 : 0);
-  const clipPath = useTransform(t, (v) =>
-    mode === "fatia"
-      ? wedge(v, dir)
-      : `circle(${(v * 72).toFixed(1)}% at 50% 50%)`,
-  );
-  useEffect(() => {
-    if (reduce) return;
-    const c = animate(t, 1, { duration: 1.25, ease: [0.65, 0, 0.35, 1] });
-    return () => c.stop();
-  }, [t, reduce]);
-  return (
-    <motion.div style={{ clipPath }} className="[grid-area:1/1] relative z-10">
-      {children}
-    </motion.div>
-  );
-};
-
-/* ============ 1 · ABERTURA ============ */
-const Hero = ({ onEnter }: { onEnter: () => void }) => {
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 0.12], [0, reduce ? 0 : -50]);
-  const first = SLIDES[0];
-
-  return (
-    <section className="relative min-h-[92vh] flex items-center overflow-hidden pattern-creme grain">
-      <div className="absolute inset-0 pointer-events-none">
-        <img
-          src={first.wide}
-          alt=""
-          aria-hidden
-          className="w-full h-full object-cover opacity-30 blur-[26px] scale-110"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-creme/70 via-creme/55 to-offwhite" />
-        <FloralPattern color="#BABDA2" opacity={0.12} />
-      </div>
-
-      <motion.div
-        style={{ y }}
-        className="relative w-full max-w-5xl mx-auto px-6 py-20"
-      >
-        <motion.img
-          src={BRAND.logo}
-          alt={BRAND.name}
-          initial={reduce ? false : { opacity: 0, y: 14, scale: 0.94 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="w-20 h-20 object-contain drop-shadow-[0_10px_22px_rgba(167,141,109,0.28)]"
-        />
-
-        <p className="mt-6 inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.22em] uppercase text-marrom-deep glass-warm rounded-full px-4 py-2">
-          <IconSparkle className="w-3.5 h-3.5" /> Proposta 2026 · Dalpizzol
-        </p>
-
-        <h1 className="mt-5 font-serif text-[40px] sm:text-[64px] leading-[0.98] text-ink">
-          <span className="block">
-            <Words text="Uma proposta" />
-          </span>
-          <span className="block italic text-rosa-deep">
-            <Words text="para explorar." delay={0.2} />
-          </span>
-        </h1>
-
-        <p className="mt-5 max-w-md text-[14px] sm:text-[16px] text-ink/70 leading-relaxed">
-          Cinco pontos vivos no mapa 3D. Cada um abre um slide da proposta
-          Performance Local 2026.
-        </p>
-
-        <motion.button
-          type="button"
-          onClick={onEnter}
-          whileTap={{ scale: 0.97 }}
-          className="mt-8 group inline-flex items-center gap-3 rounded-full bg-gradient-to-br from-salvia-deep to-[#666D52] text-creme pl-7 pr-6 py-4 text-[12px] font-semibold tracking-[0.16em] uppercase shadow-[0_18px_36px_-14px_rgba(115,122,93,0.32)]"
-        >
-          Entrar no mapa
-          <IconChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-        </motion.button>
-      </motion.div>
-    </section>
-  );
-};
-
-/* ============ 2 · MAPA ============ */
-const Hotspot = ({
-  n,
-  x,
-  y,
-  label,
-  side = "right",
-  active,
-  onOpen,
-}: {
-  n: number;
-  x: number;
-  y: number;
+type Offer = {
+  number: string;
   label: string;
-  side?: "left" | "right";
-  active: boolean;
-  onOpen: () => void;
-}) => (
-  <button
-    type="button"
-    onClick={onOpen}
-    aria-label={`Abrir slide ${n}: ${label}`}
-    style={{ left: `${x}%`, top: `${y}%` }}
-    className="absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none"
-  >
-    <span className="relative grid place-items-center">
-      <span
-        aria-hidden
-        className={cn(
-          "absolute w-12 h-12 rounded-full bg-rosa/35",
-          "motion-safe:animate-ping motion-safe:[animation-duration:2.6s]",
-          active && "bg-dourado/45",
-        )}
-      />
-      <span
-        className={cn(
-          "relative grid place-items-center w-9 h-9 rounded-full text-[11.5px] font-semibold tabular-nums",
-          "bg-white/95 text-marrom-deep ring-1 ring-dourado/60",
-          "shadow-[0_6px_16px_-4px_rgba(54,59,43,0.3)]",
-          "transition group-hover:scale-110 group-focus-visible:scale-110",
-          active && "bg-salvia-deep text-creme ring-white/70",
-        )}
-      >
-        {pad(n)}
-      </span>
-    </span>
-    <span
-      className={cn(
-        "pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap",
-        "rounded-full glass-warm px-3 py-1.5 text-[11px] font-semibold text-marrom-deep",
-        "opacity-0 transition-all duration-300",
-        "group-hover:opacity-100 group-focus-visible:opacity-100",
-        "hidden md:block",
-        side === "right"
-          ? "left-full ml-3 group-hover:translate-x-1"
-          : "right-full mr-3 group-hover:-translate-x-1",
-      )}
-    >
-      {label}
-    </span>
-  </button>
-);
+  title: string;
+  description: string;
+  price: string;
+  note: string;
+  icon: LucideIcon;
+  span?: string;
+};
 
-const Mapa = ({
-  onOpen,
-  openId,
-  mapRef,
-}: {
-  onOpen: (id: string) => void;
-  openId: string | null;
-  mapRef: React.RefObject<HTMLDivElement>;
-}) => {
-  const wide = useIsWide();
-  const first = SLIDES[0];
+const marqueeStyles = [
+  "@keyframes dalpizzol-proposal-marquee {",
+  "  from { transform: translate3d(0, 0, 0); }",
+  "  to { transform: translate3d(-50%, 0, 0); }",
+  "}",
+  ".dalpizzol-proposal-marquee { animation: dalpizzol-proposal-marquee 64s linear infinite; will-change: transform; }",
+  "@media (prefers-reduced-motion: reduce) {",
+  "  .dalpizzol-proposal-marquee { animation: none; }",
+  "  .dalpizzol-proposal-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }",
+  "  .dalpizzol-proposal-marquee > figure:nth-child(n + 10) { display: none; }",
+  "}",
+].join("\n");
+
+const whatsappHref =
+  "https://wa.me/5548991338766?text=" +
+  encodeURIComponent("Olá! Quero alinhar a proposta de Natal 2026 da Doceria Dalpizzol.");
+
+const offers: Offer[] = [
+  {
+    number: "01",
+    label: "Ponto de venda",
+    title: "Adesivo de porta",
+    description:
+      "Peça em formato A4 com QR Code para levar quem passa pela loja direto ao catálogo online.",
+    price: "R$ 147",
+    note: "21 × 29,7 cm · valor da referência enviada",
+    icon: QrCode,
+  },
+  {
+    number: "02",
+    label: "Ponto de venda",
+    title: "Adesivo de balcão",
+    description:
+      "Uma segunda chamada para conhecer o catálogo, pensada para o balcão da doceria.",
+    price: "A confirmar",
+    note: "Medida, material e acabamento a definir",
+    icon: Tag,
+  },
+  {
+    number: "03",
+    label: "Material impresso",
+    title: "Cartões de visita",
+    description:
+      "Cartão com a identidade oficial, contatos da doceria e caminho rápido para o site.",
+    price: "R$ 129",
+    note: "100 unidades · 9 × 5 cm · valor da referência enviada",
+    icon: CreditCard,
+  },
+  {
+    number: "04",
+    label: "Campanha digital",
+    title: "Natal em 9 artes",
+    description:
+      "Nove peças criativas para apresentar os doces da temporada e conduzir o público ao catálogo.",
+    price: "Estimativa: R$ 261",
+    note: "Cálculo-base de R$ 29 por arte da referência anterior; confirmar valor e formatos",
+    icon: Sparkles,
+    span: "xl:col-span-3",
+  },
+  {
+    number: "05",
+    label: "Mídia paga",
+    title: "Gestão de anúncios",
+    description:
+      "Planejamento, configuração, acompanhamento e otimização da campanha de Natal.",
+    price: "Honorários a definir",
+    note: "Verba de anúncios separada; a referência anterior sugeria R$ 250 por semana",
+    icon: Megaphone,
+    span: "xl:col-span-3",
+  },
+];
+
+const artworks = Array.from({ length: 9 }, (_, index) => ({
+  number: String(index + 1).padStart(2, "0"),
+  src: "/proposta2026/campanha/" + String(index + 1).padStart(2, "0") + ".jpg",
+}));
+
+const OfferCard = ({ item }: { item: Offer }) => {
+  const Icon = item.icon;
   return (
-    <section
-      ref={mapRef}
-      id="mapa"
-      className="relative pattern-creme grain px-4 sm:px-6 pt-8 pb-14 sm:pt-10 sm:pb-16 overflow-hidden scroll-mt-2 min-h-screen flex flex-col justify-center"
+    <article
+      className={
+        "group relative flex min-h-[250px] flex-col overflow-hidden rounded-[26px] border border-[#d4bc85]/55 bg-[#fffaf0] p-6 text-[#263328] shadow-[0_14px_38px_rgba(27,38,28,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_46px_rgba(27,38,28,.14)] sm:p-7 " +
+        (item.span ?? "")
+      }
     >
-      <div className="absolute inset-0 pointer-events-none">
-        <FloralPattern color="#BABDA2" opacity={0.1} />
-      </div>
-
-      <div className="relative max-w-6xl w-full mx-auto">
-        <div className="flex gap-5 items-center">
-          <div className="relative flex-1 min-w-0 rounded-[26px] overflow-hidden card-lux edge-gold p-1.5">
-            <div className="relative">
-              <PieceImg
-                slide={first}
-                priority
-                className="rounded-[20px] h-auto"
-              />
-              {HOTSPOTS.map((h) => {
-                const i = slideIndex(h.slide);
-                const s = SLIDES[i];
-                const pos = wide ? h.wide : h.tall;
-                return (
-                  <Hotspot
-                    key={h.slide}
-                    n={i + 1}
-                    x={pos.x}
-                    y={pos.y}
-                    label={s.label}
-                    side={h.side}
-                    active={openId === h.slide}
-                    onOpen={() => onOpen(h.slide)}
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          <nav
-            aria-label="Índice dos slides"
-            className="hidden lg:flex w-12 shrink-0 flex-col items-end justify-center gap-1"
-          >
-            {SLIDES.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onOpen(s.id)}
-                aria-label={`Abrir slide ${i + 1}: ${s.label}`}
-                className={cn(
-                  "group flex items-center gap-2 py-1.5 text-[12px] tabular-nums transition",
-                  openId === s.id
-                    ? "text-rosa-deep"
-                    : "text-ink/35 hover:text-marrom-deep",
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "h-px transition-all",
-                    openId === s.id
-                      ? "w-5 bg-rosa-deep"
-                      : "w-2 bg-ink/25 group-hover:w-4 group-hover:bg-marrom",
-                  )}
-                />
-                {pad(i + 1)}
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <p className="text-[10.5px] text-ink/50 tracking-[0.12em] uppercase">
-            Toque em um ponto do mapa para abrir o slide
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#96733c]">
+            {item.number} <span className="px-1 text-[#c59c54]">/</span> {item.label}
           </p>
-          <div className="flex gap-1.5 lg:hidden">
-            {SLIDES.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onOpen(s.id)}
-                aria-label={`Abrir slide ${i + 1}: ${s.label}`}
-                className="grid place-items-center w-8 h-8 rounded-full card-lux text-[10.5px] font-semibold text-marrom-deep tabular-nums"
-              >
-                {pad(i + 1)}
-              </button>
-            ))}
-          </div>
+          <h3 className="mt-3 font-serif text-[26px] leading-[1.04] text-[#253126] sm:text-[29px]">
+            {item.title}
+          </h3>
         </div>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#cba75e]/50 bg-[#f7eddb] text-[#815a2e]">
+          <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+        </span>
       </div>
-    </section>
+      <p className="mt-4 max-w-[46ch] text-[13px] leading-[1.7] text-[#596257] sm:text-[14px]">
+        {item.description}
+      </p>
+      <div className="mt-auto border-t border-[#d8cba9]/70 pt-5">
+        <p className="font-serif text-[25px] leading-none text-[#721e25]">{item.price}</p>
+        <p className="mt-2 text-[11px] leading-relaxed text-[#756f60]">{item.note}</p>
+      </div>
+    </article>
   );
 };
 
-/* ============ 3 · DECK ============ */
-const Deck = ({
-  index,
-  dir,
-  onClose,
-  onGo,
-}: {
-  index: number;
-  dir: 1 | -1;
-  onClose: () => void;
-  onGo: (i: number, dir: 1 | -1) => void;
-}) => {
-  const slide = SLIDES[index];
-  const touch = useRef<number | null>(null);
-
-  const prev = useCallback(
-    () => onGo((index - 1 + SLIDES.length) % SLIDES.length, -1),
-    [index, onGo],
-  );
-  const next = useCallback(
-    () => onGo((index + 1) % SLIDES.length, 1),
-    [index, onGo],
-  );
-
+const Proposta = () => {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "ArrowRight") next();
-    };
-    window.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const previousTitle = document.title;
+    document.title = "Proposta de Natal 2026 · Doceria Dalpizzol";
+
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex, nofollow";
+    document.head.appendChild(robots);
+
+    window.scrollTo(0, 0);
     return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
+      document.title = previousTitle;
+      robots.remove();
     };
-  }, [onClose, prev, next]);
+  }, []);
 
   return (
-    <motion.div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Slide ${index + 1} de ${SLIDES.length}: ${slide.title}`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-50 flex flex-col bg-offwhite"
-      onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (touch.current === null) return;
-        const d = e.changedTouches[0].clientX - touch.current;
-        if (Math.abs(d) > 60) (d < 0 ? next : prev)();
-        touch.current = null;
-      }}
-    >
-      {/* barra superior */}
-      <header className="shrink-0 glass-warm rounded-none border-x-0 border-t-0 safe-top">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="hidden sm:inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-marrom-deep"
-          >
-            <IconChevronRight className="w-4 h-4 rotate-180" />
-            Voltar ao mapa
-          </button>
-          <div className="flex-1 flex items-center justify-center gap-3 min-w-0">
-            <span className="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-salvia-deep text-creme text-[12px] font-semibold tabular-nums">
-              {pad(index + 1)}
+    <main className="min-h-screen bg-[#142018] text-[#f8efd9]">
+      <style>{marqueeStyles}</style>
+
+      <header className="sticky top-0 z-40 border-b border-[#d4b36e]/20 bg-[#142018]/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-7 lg:px-10">
+          <a href="#topo" className="flex min-w-0 items-center gap-3" aria-label="Doceria Dalpizzol, início da proposta">
+            <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full border border-[#d2ad63]/55 bg-[#fff5df] p-1">
+              <img src={logo} alt="Logotipo Doceria Dalpizzol" className="h-full w-full object-contain" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[9.5px] font-semibold tracking-[0.18em] uppercase text-ink/45">
-                Slide {pad(index + 1)} · {slide.label}
+              <span className="block truncate text-[10px] font-semibold tracking-[.19em] text-[#f6e9c9] sm:text-[11px]">
+                DOCERIA DALPIZZOL
               </span>
-              <span className="block font-serif text-[15px] sm:text-[17px] text-ink truncate">
-                {slide.title}
+              <span className="mt-0.5 block text-[9px] uppercase tracking-[.24em] text-[#d0b779]">
+                Proposta · Natal 2026
               </span>
             </span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="shrink-0 grid place-items-center w-10 h-10 rounded-full card-lux text-marrom-deep"
-          >
-            <IconClose className="w-4 h-4" />
-          </button>
+          </a>
+
+          <nav aria-label="Navegação da proposta" className="hidden items-center gap-7 lg:flex">
+            <a href="#materiais" className="text-[11px] uppercase tracking-[.14em] text-[#e2d7bd]/75 transition hover:text-white">Materiais</a>
+            <a href="#campanha" className="text-[11px] uppercase tracking-[.14em] text-[#e2d7bd]/75 transition hover:text-white">Campanha</a>
+            <a href="#anuncios" className="text-[11px] uppercase tracking-[.14em] text-[#e2d7bd]/75 transition hover:text-white">Anúncios</a>
+          </nav>
+
+          <a href="#materiais" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#d7b96e]/55 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[.12em] text-[#f7edd5] transition hover:bg-[#d7b96e] hover:text-[#172118] sm:px-5">
+            Ver proposta <ArrowRight size={14} aria-hidden="true" />
+          </a>
         </div>
       </header>
 
-      {/* a peça, em tela cheia — a que entra é "cortada" sobre a que sai */}
-      <div className="relative flex-1 min-h-0 pattern-creme grain overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <FloralPattern color="#BABDA2" opacity={0.09} />
+      <section
+        id="topo"
+        className="relative isolate overflow-hidden border-b border-[#d4b36e]/15"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at 76% 18%, rgba(198,157,75,.17), transparent 36%), radial-gradient(ellipse at 8% 78%, rgba(112,30,37,.24), transparent 36%), linear-gradient(135deg,#111b14 0%,#1a291e 55%,#111a13 100%)",
+        }}
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.12]">
+          <div className="absolute -left-32 top-20 h-72 w-72 rounded-full border border-[#d7b96e]" />
+          <div className="absolute -left-24 top-28 h-56 w-56 rounded-full border border-[#d7b96e]" />
+          <div className="absolute -right-20 bottom-8 h-80 w-80 rounded-full border border-[#d7b96e]" />
         </div>
-        <div className="relative h-full grid place-items-center px-3 sm:px-16 py-3 sm:py-5">
-          <div className="grid w-full h-full place-items-center">
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={slide.id}
-                className="[grid-area:1/1] w-full h-full grid place-items-center"
-                exit={{ opacity: 0.3, scale: 0.98 }}
-                transition={{ duration: 1.25, ease: [0.65, 0, 0.35, 1] }}
-              >
-                <Reveal mode={slide.reveal} dir={dir}>
-                  <div className="rounded-[22px] overflow-hidden card-lux edge-gold p-1.5 mx-auto">
-                    <PieceImg
-                      slide={slide}
-                      priority
-                      fade={false}
-                      className="rounded-[16px] object-contain max-h-[calc(100dvh-9.5rem)] w-auto max-w-full"
-                    />
-                  </div>
-                </Reveal>
-              </motion.div>
-            </AnimatePresence>
+
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[1.03fr_.97fr] md:gap-10 md:py-20 lg:px-12 lg:py-24">
+          <div className="max-w-[620px]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#d5b66e]/40 bg-white/[.04] px-4 py-2 text-[9px] font-semibold uppercase tracking-[.25em] text-[#e2c985] sm:text-[10px]">
+              <Sparkles size={13} aria-hidden="true" />
+              Barra da Lagoa <span className="text-[#bd8e3e]">·</span> Florianópolis
+            </p>
+            <p className="mt-8 text-[10px] font-semibold uppercase tracking-[.32em] text-[#d9bb70]">
+              Doceria Dalpizzol · Natal 2026
+            </p>
+            <h1 className="mt-4 max-w-[12ch] font-serif text-[48px] leading-[.96] tracking-[-.035em] text-[#fff3d9] sm:text-[64px] lg:text-[76px]">
+              Da porta
+              <br />
+              <span className="italic text-[#e5c977]">ao digital.</span>
+            </h1>
+            <p className="mt-6 max-w-[48ch] text-[14px] leading-[1.8] text-[#e8ddc6]/75 sm:text-[16px]">
+              Uma proposta de Natal para conectar a experiência na loja à campanha online: materiais impressos, nove artes sazonais e gestão de anúncios.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#materiais" className="inline-flex items-center gap-2 rounded-full bg-[#8f2027] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[.13em] text-[#fff1d1] shadow-[0_12px_35px_rgba(85,13,21,.35)] transition hover:bg-[#a42b32]">
+                Conhecer a proposta <ArrowDown size={15} aria-hidden="true" />
+              </a>
+              <a href={whatsappHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#dac07d]/45 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[.1em] text-[#f3e7cb] transition hover:bg-white/[.08]">
+                <MessageCircle size={15} aria-hidden="true" /> Conversar
+              </a>
+            </div>
+            <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#d4b36e]/20 pt-5 text-[10px] uppercase tracking-[.16em] text-[#d7c9ab]/70">
+              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> 5 frentes</span>
+              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> 9 artes de Natal</span>
+              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> QR Code para o site</span>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[510px]">
+            <div aria-hidden="true" className="absolute -inset-5 rounded-[36px] border border-[#d5b66e]/20" />
+            <div className="relative overflow-hidden rounded-[30px] border border-[#d8bd7a]/55 bg-[#0d150f] p-2 shadow-[0_30px_100px_rgba(0,0,0,.42)]">
+              <img
+                src={heroCake}
+                alt="Bolo artesanal em camadas da Doceria Dalpizzol"
+                className="block h-auto max-h-[620px] w-full rounded-[23px] object-contain"
+                fetchPriority="high"
+              />
+              <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
+                <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-[#e1c579]">Uma temporada de encontros</p>
+                <p className="font-serif text-[20px] text-[#fff2d7] sm:text-[23px]">Natal Dalpizzol</p>
+              </div>
+            </div>
+            <div className="absolute -bottom-5 -left-4 hidden rounded-2xl border border-[#d7b96e]/35 bg-[#1b291e] px-5 py-3 shadow-xl sm:block">
+              <p className="text-[9px] uppercase tracking-[.2em] text-[#dbc27d]">Feito com carinho</p>
+              <p className="mt-1 font-serif text-[15px] text-[#fff0d1]">Da loja ao feed</p>
+            </div>
           </div>
         </div>
+      </section>
 
-        <button
-          type="button"
-          onClick={prev}
-          aria-label="Slide anterior"
-          className="hidden md:grid place-items-center absolute z-20 left-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full glass-warm text-marrom-deep hover:bg-white transition"
-        >
-          <IconChevronRight className="w-5 h-5 rotate-180" />
-        </button>
-        <button
-          type="button"
-          onClick={next}
-          aria-label="Próximo slide"
-          className="hidden md:grid place-items-center absolute z-20 right-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full glass-warm text-marrom-deep hover:bg-white transition"
-        >
-          <IconChevronRight className="w-5 h-5" />
-        </button>
-      </div>
+      <section id="materiais" className="scroll-mt-20 bg-[#f4ecd9] py-16 text-[#263328] sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="mb-9 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[.26em] text-[#8b6637]">A proposta · 2026</p>
+              <h2 className="mt-3 max-w-[17ch] font-serif text-[37px] leading-[1.02] tracking-[-.025em] text-[#243126] sm:text-[48px]">
+                Cinco frentes, uma mesma presença.
+              </h2>
+            </div>
+            <p className="max-w-[40ch] text-[13px] leading-[1.7] text-[#5a6258] sm:text-[14px]">
+              Do primeiro contato na porta da loja até a divulgação dos doces de Natal nas redes.
+            </p>
+          </div>
 
-      {/* barra inferior */}
-      <footer className="shrink-0 glass-warm rounded-none border-x-0 border-b-0 safe-bottom">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
-          <button
-            type="button"
-            onClick={prev}
-            aria-label="Slide anterior"
-            className="md:hidden grid place-items-center w-10 h-10 rounded-full card-lux text-marrom-deep shrink-0"
-          >
-            <IconChevronRight className="w-4 h-4 rotate-180" />
-          </button>
-          <p className="hidden md:block font-serif text-[14px] text-ink/80 truncate min-w-0">
-            {slide.caption}
-          </p>
-          <div className="flex-1 flex items-center justify-center gap-1.5">
-            {SLIDES.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onGo(i, i > index ? 1 : -1)}
-                aria-label={`Ir para o slide ${i + 1}`}
-                className={cn(
-                  "h-1 rounded-full transition-all",
-                  i === index
-                    ? "w-8 bg-rosa-deep"
-                    : "w-4 bg-ink/20 hover:bg-marrom/50",
-                )}
-              />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6 xl:gap-5">
+            {offers.map((item, index) => (
+              <div
+                key={item.number}
+                className={
+                  (index === 4 ? "sm:col-span-2 " : "") +
+                  (item.span ?? "xl:col-span-2")
+                }
+              >
+                <OfferCard item={item} />
+              </div>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={next}
-            aria-label="Próximo slide"
-            className="md:hidden grid place-items-center w-10 h-10 rounded-full card-lux text-marrom-deep shrink-0"
-          >
-            <IconChevronRight className="w-4 h-4" />
-          </button>
-          <span className="hidden sm:block text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink/45 tabular-nums shrink-0">
-            Slide {pad(index + 1)} de {pad(SLIDES.length)}
-          </span>
+
+          <div className="mt-8 flex flex-col gap-4 rounded-[24px] border border-[#c9a966]/50 bg-[#e9dfc8] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#263328] text-[#efd184]">
+                <MapPin size={17} aria-hidden="true" />
+              </span>
+              <p className="max-w-[65ch] text-[12px] leading-[1.65] text-[#4c564a]">
+                Os valores de porta e cartões seguem a referência enviada. O total final depende da definição do adesivo de balcão, do pack de nove artes e dos honorários de gestão.
+              </p>
+            </div>
+            <a href="#investimento" className="inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[.12em] text-[#6e2027] hover:text-[#a03636]">
+              Ver condições <ArrowRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="campanha" className="overflow-hidden border-y border-[#d5b66e]/20 bg-[#18241b] py-16 sm:py-20 lg:py-24">
+        <div className="mx-auto mb-9 flex max-w-7xl flex-col gap-4 px-5 sm:mb-11 sm:flex-row sm:items-end sm:justify-between sm:px-8 lg:px-12">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.26em] text-[#d9bb70]">09 artes · Natal 2026</p>
+            <h2 className="mt-3 max-w-[16ch] font-serif text-[37px] leading-[1.02] tracking-[-.025em] text-[#fff0d3] sm:text-[48px]">
+              Uma campanha para abrir o apetite.
+            </h2>
+          </div>
+          <p className="max-w-[42ch] text-[13px] leading-[1.7] text-[#ded3ba]/75 sm:text-[14px]">
+            Nove posts em movimento contínuo, com a peça inteira visível e sem setas ou controladores.
+          </p>
+        </div>
+
+        <div className="dalpizzol-proposal-track overflow-hidden" role="region" aria-roledescription="carrossel" aria-label="Nove posts da campanha de Natal">
+          <div className="dalpizzol-proposal-marquee flex w-max gap-4 pl-4 sm:gap-5 sm:pl-5" aria-live="off">
+            {[...artworks, ...artworks].map((art, index) => {
+              const duplicate = index >= artworks.length;
+              return (
+                <figure
+                  key={(duplicate ? "loop-" : "post-") + art.number}
+                  aria-hidden={duplicate}
+                  className="w-[232px] shrink-0 snap-start sm:w-[270px] lg:w-[292px]"
+                >
+                  <div className="overflow-hidden rounded-[22px] border border-[#d1b46f]/50 bg-[#0d150f] p-1.5 shadow-[0_20px_55px_rgba(0,0,0,.3)]">
+                    <img
+                      src={art.src}
+                      alt={duplicate ? "" : "Arte natalina " + art.number + " da Doceria Dalpizzol"}
+                      className="block aspect-[4/5] w-full rounded-[16px] object-contain"
+                      width="1122"
+                      height="1402"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                  {!duplicate && (
+                    <figcaption className="mt-3 flex items-center gap-2 px-1 text-[9px] font-semibold uppercase tracking-[.2em] text-[#e4d3a8]/70">
+                      <span className="h-px w-5 bg-[#d1ae63]" /> Post {art.number}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+
+        <p className="mx-auto mt-7 max-w-7xl px-5 text-[10px] uppercase tracking-[.15em] text-[#e4d3a8]/50 sm:px-8 lg:px-12">
+          Nove peças · direção visual natalina · movimento sem setas ou controladores
+        </p>
+      </section>
+
+      <section id="anuncios" className="scroll-mt-20 bg-[#f4ecd9] py-16 text-[#263328] sm:py-20 lg:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 md:grid-cols-[1.1fr_.9fr] md:items-center lg:gap-16 lg:px-12">
+          <div>
+            <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.25em] text-[#8b6637]">
+              <Megaphone size={14} aria-hidden="true" /> 05 · Mídia paga
+            </p>
+            <h2 className="mt-4 max-w-[16ch] font-serif text-[40px] leading-[1.02] tracking-[-.025em] text-[#243126] sm:text-[52px]">
+              A campanha não termina na publicação.
+            </h2>
+            <p className="mt-5 max-w-[55ch] text-[14px] leading-[1.8] text-[#596257]">
+              A gestão acompanha os anúncios de Natal para manter a comunicação ativa e ajustar a veiculação durante o período combinado.
+            </p>
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              {["Planejamento da veiculação", "Configuração dos anúncios", "Acompanhamento da campanha", "Otimizações durante o período"].map((line) => (
+                <p key={line} className="flex items-center gap-2 text-[12px] text-[#4c584b]">
+                  <Check size={15} className="shrink-0 text-[#79805b]" aria-hidden="true" /> {line}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          <aside className="rounded-[28px] border border-[#c7a45b]/45 bg-[#e9dfc8] p-6 shadow-[0_18px_45px_rgba(44,52,40,.09)] sm:p-8">
+            <p className="text-[10px] font-semibold uppercase tracking-[.23em] text-[#8b6637]">Investimento de mídia</p>
+            <p className="mt-3 font-serif text-[38px] leading-none text-[#263328] sm:text-[44px]">R$ 250<span className="ml-2 text-[18px] text-[#69715d]">/ semana</span></p>
+            <p className="mt-4 text-[12px] leading-[1.7] text-[#5f6659]">
+              Valor sugerido na referência enviada para pagamento direto às plataformas, separado dos honorários de gestão. Confirmar verba e duração.
+            </p>
+            <div className="my-6 h-px bg-[#c7a45b]/45" />
+            <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#8b6637]">Honorários de gestão</p>
+            <p className="mt-2 font-serif text-[25px] text-[#742129]">A definir</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-[#69715d]">Definimos o valor junto com o período e o escopo da campanha.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="investimento" className="border-t border-[#d5b66e]/25 bg-[#142018] py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:px-12">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.25em] text-[#d9bb70]">Próximo passo</p>
+            <h2 className="mt-3 max-w-[19ch] font-serif text-[36px] leading-[1.04] text-[#fff0d3] sm:text-[46px]">
+              Fechar os detalhes e o investimento final.
+            </h2>
+            <p className="mt-4 max-w-[65ch] text-[13px] leading-[1.75] text-[#ded3ba]/75">
+              Falta confirmar o adesivo de balcão, o valor do pack com nove artes e os honorários e período da gestão. A verba de mídia permanece separada do serviço.
+            </p>
+          </div>
+          <a href={whatsappHref} target="_blank" rel="noreferrer" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#8f2027] px-7 py-4 text-[11px] font-semibold uppercase tracking-[.12em] text-[#fff1d1] shadow-[0_14px_38px_rgba(85,13,21,.35)] transition hover:bg-[#a42b32]">
+            <MessageCircle size={17} aria-hidden="true" /> Alinhar pelo WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <footer className="border-t border-[#d4b36e]/15 bg-[#101812] py-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 text-center sm:flex-row sm:px-8 sm:text-left lg:px-12">
+          <div className="flex items-center gap-2">
+            <img src={logo} alt="" className="h-8 w-8 rounded-full bg-[#fff5df] object-contain p-0.5" />
+            <span className="font-serif text-[15px] text-[#f2e5c7]">Doceria Dalpizzol</span>
+          </div>
+          <p className="text-[9px] uppercase tracking-[.19em] text-[#d9cba9]/55">Barra da Lagoa · Florianópolis · Natal 2026</p>
+          <a href="https://doceriadalpizzol.com.br" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#e5ca82] hover:text-white">
+            Visitar o site <ArrowRight size={13} aria-hidden="true" />
+          </a>
         </div>
       </footer>
-    </motion.div>
-  );
-};
-
-/* ============ PÁGINA ============ */
-const Proposta = () => {
-  const [open, setOpen] = useState<number | null>(null);
-  const [dir, setDir] = useState<1 | -1>(1);
-  const mapRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = "Proposta 2026 · Dalpizzol Performance Local";
-    const meta = document.createElement("meta");
-    meta.name = "robots";
-    meta.content = "noindex, nofollow";
-    document.head.appendChild(meta);
-    window.scrollTo(0, 0);
-    return () => {
-      document.title = prevTitle;
-      meta.remove();
-    };
-  }, []);
-
-  const openById = useCallback((id: string) => {
-    const i = slideIndex(id);
-    if (i >= 0) {
-      setDir(1);
-      setOpen(i);
-    }
-  }, []);
-
-  const go = useCallback((i: number, d: 1 | -1) => {
-    setDir(d);
-    setOpen(i);
-  }, []);
-
-  const goToMap = useCallback(() => {
-    mapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
-  return (
-    <main className="bg-offwhite">
-      <Hero onEnter={goToMap} />
-      <Mapa
-        mapRef={mapRef}
-        onOpen={openById}
-        openId={open === null ? null : SLIDES[open].id}
-      />
-
-      <AnimatePresence>
-        {open !== null && (
-          <Deck
-            index={open}
-            dir={dir}
-            onClose={() => setOpen(null)}
-            onGo={go}
-          />
-        )}
-      </AnimatePresence>
     </main>
   );
 };
