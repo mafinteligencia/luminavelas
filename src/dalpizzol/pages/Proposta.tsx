@@ -63,7 +63,7 @@ const offers: Offer[] = [
     description:
       "Uma segunda chamada para conhecer o catálogo, pensada para o balcão da doceria.",
     price: "A confirmar",
-    note: "Medida, material e acabamento a definir",
+    note: "Os R$ 79 da referência são da placa acrílica em L, não deste adesivo.",
     icon: Tag,
     visual: "counter",
   },
@@ -84,8 +84,8 @@ const offers: Offer[] = [
     title: "Natal em 9 artes",
     description:
       "Nove peças criativas para apresentar os doces da temporada e conduzir o público ao catálogo.",
-    price: "Estimativa: R$ 261",
-    note: "Cálculo-base de R$ 29 por arte da referência anterior; confirmar valor e formatos",
+    price: "R$ 261",
+    note: "9 artes × R$ 29 por arte, com Feed + Story conforme a referência enviada",
     icon: Sparkles,
     span: "xl:col-span-3",
   },
@@ -94,9 +94,9 @@ const offers: Offer[] = [
     label: "Mídia paga",
     title: "Gestão de anúncios",
     description:
-      "Planejamento, configuração, acompanhamento e otimização da campanha de Natal.",
-    price: "Honorários a definir",
-    note: "Verba de anúncios separada; a referência anterior sugeria R$ 250 por semana",
+      "Planejamento, acompanhamento e otimização da campanha; configuração e ativação como cortesia no pacote completo.",
+    price: "A definir",
+    note: "Configuração/ativação de R$ 500 como cortesia (R$ 0); mídia à parte",
     icon: Megaphone,
     span: "xl:col-span-3",
   },
@@ -324,7 +324,7 @@ const Proposta = () => {
                 <MapPin size={17} aria-hidden="true" />
               </span>
               <p className="max-w-[65ch] text-[12px] leading-[1.65] text-[#4c564a]">
-                Os valores de porta e cartões seguem a referência enviada. O total final depende da definição do adesivo de balcão, do pack de nove artes e dos honorários de gestão.
+                Porta: R$ 147; 100 cartões: R$ 129; 9 artes: R$ 261 (9 × R$ 29). Os R$ 79 da referência eram da placa acrílica em L, não do novo adesivo de balcão. O total do pacote depende do preço desse adesivo e dos honorários da gestão contínua.
               </p>
             </div>
             <a href="#investimento" className="inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[.12em] text-[#6e2027] hover:text-[#a03636]">
@@ -409,12 +409,12 @@ const Proposta = () => {
             <p className="text-[10px] font-semibold uppercase tracking-[.23em] text-[#8b6637]">Investimento de mídia</p>
             <p className="mt-3 font-serif text-[38px] leading-none text-[#263328] sm:text-[44px]">R$ 250<span className="ml-2 text-[18px] text-[#69715d]">/ semana</span></p>
             <p className="mt-4 text-[12px] leading-[1.7] text-[#5f6659]">
-              Valor sugerido na referência enviada para pagamento direto às plataformas, separado dos honorários de gestão. Confirmar verba e duração.
+              R$ 250 por semana, como sugerido na referência, para pagamento direto às plataformas. Essa verba é separada dos honorários de gestão.
             </p>
             <div className="my-6 h-px bg-[#c7a45b]/45" />
-            <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#8b6637]">Honorários de gestão</p>
-            <p className="mt-2 font-serif text-[25px] text-[#742129]">A definir</p>
-            <p className="mt-2 text-[11px] leading-relaxed text-[#69715d]">Definimos o valor junto com o período e o escopo da campanha.</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#8b6637]">Configuração e ativação</p>
+            <p className="mt-2 font-serif text-[25px] text-[#742129]">R$ 0*</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-[#69715d]">*Cortesia no pacote completo; a referência informa R$ 500. Honorários da gestão contínua ficam a alinhar.</p>
           </aside>
         </div>
       </section>
@@ -427,7 +427,7 @@ const Proposta = () => {
               Fechar os detalhes e o investimento final.
             </h2>
             <p className="mt-4 max-w-[65ch] text-[13px] leading-[1.75] text-[#ded3ba]/75">
-              Falta confirmar o adesivo de balcão, o valor do pack com nove artes e os honorários e período da gestão. A verba de mídia permanece separada do serviço.
+              A referência anterior somava R$ 299 do kit completo com R$ 174 do pack de seis artes (total R$ 473). Este escopo usa nove artes (R$ 261) e troca a placa acrílica pelo adesivo de balcão; falta definir o preço desse adesivo e os honorários da gestão contínua. A verba de mídia sugerida é R$ 250 por semana, à parte.
             </p>
           </div>
           <a href={whatsappHref} target="_blank" rel="noreferrer" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#8f2027] px-7 py-4 text-[11px] font-semibold uppercase tracking-[.12em] text-[#fff1d1] shadow-[0_14px_38px_rgba(85,13,21,.35)] transition hover:bg-[#a42b32]">
