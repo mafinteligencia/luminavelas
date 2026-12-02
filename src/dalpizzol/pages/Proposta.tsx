@@ -112,11 +112,11 @@ const OfferCard = ({ item }: { item: Offer }) => {
   const visualSrc = item.visual
     ? `/proposta2026/materiais/${
         item.visual === "door"
-          ? "material-porta-referencia"
+          ? "adesivo-porta-a4-pt-en-es"
           : item.visual === "counter"
-            ? "material-balcao-referencia"
-            : "material-cartao-referencia"
-      }.jpg`
+            ? "adesivo-balcao-site"
+            : "cartao-visita-frente-verso"
+      }.png`
     : undefined;
 
   return (
@@ -132,10 +132,10 @@ const OfferCard = ({ item }: { item: Offer }) => {
             src={visualSrc}
             alt={
               item.visual === "door"
-                ? "Material original do adesivo A4 de porta enviado na proposta"
+                ? "Adesivo A4 de porta com QR para o cardápio em português, inglês e espanhol"
                 : item.visual === "counter"
-                  ? "Material original de balcão enviado na proposta"
-                  : "Material original do cartão de visita enviado na proposta"
+                  ? "Adesivo com QR e chamada para o site da Doceria Dalpizzol"
+                  : "Cartão de visita da Doceria Dalpizzol, frente e verso"
             }
             className="block h-[260px] w-full object-contain sm:h-[320px]"
             width={item.visual === "door" ? "235" : item.visual === "counter" ? "270" : "358"}
