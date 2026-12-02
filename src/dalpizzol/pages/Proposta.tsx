@@ -112,10 +112,10 @@ const OfferCard = ({ item }: { item: Offer }) => {
   const visualSrc = item.visual
     ? `/proposta2026/materiais/${
         item.visual === "door"
-          ? "adesivo-porta"
+          ? "material-porta-referencia"
           : item.visual === "counter"
-            ? "adesivo-balcao"
-            : "cartao-visita"
+            ? "material-balcao-referencia"
+            : "material-cartao-referencia"
       }.jpg`
     : undefined;
 
@@ -132,65 +132,19 @@ const OfferCard = ({ item }: { item: Offer }) => {
             src={visualSrc}
             alt={
               item.visual === "door"
-                ? "Simulação do adesivo A4 aplicado na porta de uma doceria"
+                ? "Material original do adesivo A4 de porta enviado na proposta"
                 : item.visual === "counter"
-                  ? "Simulação do adesivo horizontal aplicado no balcão da doceria"
-                  : "Simulação do cartão de visita sobre a bancada da doceria"
+                  ? "Material original de balcão enviado na proposta"
+                  : "Material original do cartão de visita enviado na proposta"
             }
-            className="block aspect-[4/5] w-full object-cover"
-            width="1122"
-            height="1402"
+            className="block h-[260px] w-full object-contain sm:h-[320px]"
+            width={item.visual === "door" ? "235" : item.visual === "counter" ? "270" : "358"}
+            height={item.visual === "door" ? "390" : item.visual === "counter" ? "350" : "270"}
             loading="lazy"
             decoding="async"
           />
-
-          {item.visual === "door" && (
-            <div
-              aria-hidden="true"
-              className="absolute flex flex-col items-center justify-center text-center text-[#314333]"
-              style={{ left: "30.5%", top: "22.5%", width: "39%", height: "48%" }}
-            >
-              <img src={logo} alt="" className="h-[31%] w-[42%] object-contain mix-blend-multiply" />
-              <p className="mt-[2%] font-serif text-[clamp(9px,2.2vw,16px)] leading-none">Conheça nosso site</p>
-              <img src="/proposta2026/materiais/qr-site.png" alt="" className="mt-[3%] h-[27%] w-[27%] border border-[#b89448] bg-white p-[2px]" />
-              <p className="mt-[2%] text-[clamp(5px,1.2vw,9px)] tracking-[.03em]">doceriadalpizzol.com.br</p>
-            </div>
-          )}
-
-          {item.visual === "counter" && (
-            <div
-              aria-hidden="true"
-              className="absolute flex items-center justify-center gap-[3%] text-[#314333]"
-              style={{ left: "16%", top: "48.5%", width: "68%", height: "18.5%" }}
-            >
-              <img src={logo} alt="" className="h-[72%] w-[15%] object-contain mix-blend-multiply" />
-              <div className="min-w-0 flex-1 text-center">
-                <p className="font-serif text-[clamp(8px,1.8vw,13px)] leading-none">Feito com amor</p>
-                <p className="mt-[4%] text-[clamp(5px,1vw,8px)] tracking-[.04em]">doceriadalpizzol.com.br</p>
-              </div>
-              <img src="/proposta2026/materiais/qr-site.png" alt="" className="h-[46%] w-[13%] border border-[#b89448] bg-white p-[2px]" />
-            </div>
-          )}
-
-          {item.visual === "card" && (
-            <div
-              aria-hidden="true"
-              className="absolute flex items-center gap-[4%] text-[#314333]"
-              style={{ left: "24%", top: "44%", width: "57%", height: "19%", transform: "rotate(-9deg)" }}
-            >
-              <img src={logo} alt="" className="h-[85%] w-[25%] object-contain mix-blend-multiply" />
-              <div className="min-w-0 flex-1 leading-tight">
-                <p className="text-[clamp(5px,1.15vw,8px)] font-semibold uppercase tracking-[.13em]">Doceria</p>
-                <p className="font-serif text-[clamp(9px,2vw,15px)] italic leading-none text-[#b75e34]">Dalpizzol</p>
-                <p className="mt-[5%] text-[clamp(5px,1vw,8px)]">48 99133-8766</p>
-                <p className="text-[clamp(4px,.9vw,7px)]">doceriadalpizzol.com.br</p>
-              </div>
-              <img src="/proposta2026/materiais/qr-site.png" alt="" className="h-[44%] w-[18%] border border-[#b89448] bg-white p-[1px]" />
-            </div>
-          )}
-
           <figcaption className="absolute bottom-3 left-3 rounded-full border border-white/40 bg-[#142018]/80 px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[.14em] text-[#fff1d1] backdrop-blur-sm">
-            Simulação visual
+            Material da referência enviada
           </figcaption>
         </figure>
       )}
