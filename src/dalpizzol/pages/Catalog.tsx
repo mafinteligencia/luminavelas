@@ -419,8 +419,8 @@ const Catalog = () => {
               className="flex w-full items-center justify-center rounded-[22px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dourado"
             >
               <img
-                src="/campaign/natal-2026-capa.webp"
-                alt="Capa de Natal 2026 da Doceria Dalpizzol com Gláucia e Dani, uma caixa de doces e o convite Conheça o catálogo."
+                src="/campaign/natal-2026-capa-sem-cta.webp"
+                alt="Capa de Natal 2026 da Doceria Dalpizzol com Gláucia e Dani, uma caixa de doces e decoração natalina."
                 width={941}
                 height={1672}
                 loading="eager"
