@@ -81,8 +81,26 @@ export type Product = {
   category: Category["id"];
   tags?: string[];
   sizes?: Size[];
+  price?: number;
   featured?: boolean;
 };
+
+/* Cardápio de Natal 2026: o mini panetone usa fotos reais fornecidas pela loja;
+   os demais itens usam imagens sazonais preparadas para a vitrine do appweb. */
+export const NATAL_PRODUCTS: Product[] = [
+  { id: "natal-caixa-docinhos-gourmet", name: "Caixa Docinhos Gourmet", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-caixa-docinhos-gourmet.webp", category: "bolos-refinados", price: 80 },
+  { id: "natal-docinhos-especiais", name: "Docinhos Especiais", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-docinhos-especiais.webp", category: "bolos-refinados", price: 58 },
+  { id: "natal-mini-panetone-ninho", name: "Mini Panetone Recheado · Ninho com geleia de frutas vermelhas", desc: "Mini panetone recheado com Ninho e geleia de frutas vermelhas.", img: "/catalog/natal-mini-panetone-inteiro.webp", category: "bolos-refinados", price: 38 },
+  { id: "natal-mini-panetone-kinder", name: "Mini Panetone Recheado · Kinder", desc: "Mini panetone recheado sabor Kinder.", img: "/catalog/natal-mini-panetone-cortado.webp", category: "bolos-refinados", price: 38 },
+  { id: "natal-mini-panetone-brigadeiro", name: "Mini Panetone Recheado · Brigadeiro", desc: "Mini panetone recheado de brigadeiro.", img: "/catalog/natal-mini-panetone-cortado.webp", category: "bolos-refinados", price: 38 },
+  { id: "natal-bits-na-caneca", name: "Bits na Caneca", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-bits-na-caneca.webp", category: "bolos-refinados", price: 65 },
+  { id: "natal-pao-de-mel", name: "Pão de Mel Natalino", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-pao-de-mel.webp", category: "bolos-refinados", price: 10 },
+  { id: "natal-caseirinho-nozes", name: "Caseirinho de Nozes", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-caseirinho-nozes.webp", category: "bolos-refinados", price: 48 },
+  { id: "natal-banoffe", name: "Banoffe", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-banoffe.webp", category: "bolos-refinados", price: 145 },
+  { id: "natal-pave", name: "Pavê", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-pave.webp", category: "bolos-refinados", price: 145 },
+  { id: "natal-bombom-morango", name: "Bombom de Morango", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-bombom-morango.webp", category: "bolos-refinados", price: 160 },
+  { id: "natal-cheesecake", name: "Cheesecake", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-cheesecake.webp", category: "bolos-refinados", price: 180 },
+];
 
 type CatalogEntry = {
   id: string;
@@ -197,7 +215,8 @@ export const PRODUCTS: Product[] = CATALOG_ENTRIES.map((entry) => {
   };
 });
 
-export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
+export const productById = (id: string) =>
+  PRODUCTS.find((p) => p.id === id) ?? NATAL_PRODUCTS.find((p) => p.id === id);
 
 /* ---------- Ocasiões (encomendas) ---------- */
 export const OCCASIONS: {

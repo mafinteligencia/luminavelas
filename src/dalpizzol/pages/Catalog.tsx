@@ -2,7 +2,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Icon, IconClose, IconHeart, IconSearch } from "../icons";
 import { GoldRule } from "../ornaments";
-import { CATEGORIES, PRODUCTS, type Product } from "../data";
+import { CATEGORIES, PRODUCTS, productById, type Product } from "../data";
 import { Chip, SectionTitle } from "../ui";
 import { ProductCard } from "../ProductCard";
 import { Img } from "../Img";
@@ -10,6 +10,8 @@ import { FooterBand } from "./Home";
 import { useFavorites } from "../favorites";
 import { FloralPattern } from "../Pattern";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { useCart } from "../cart";
 
 const ProductSheet = lazy(() =>
   import("../ProductSheet").then(({ ProductSheet }) => ({ default: ProductSheet })),
@@ -18,15 +20,17 @@ const ProductSheet = lazy(() =>
 const normalize = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-type MenuFlavor = { name: string; description?: string; price?: string };
+type MenuFlavor = { id?: string; name: string; description?: string; price?: string };
+type MenuSection = { title: string; flavors: MenuFlavor[] };
 type MenuPrice = { size: string; value: string };
 type MenuGroup = {
   title: string;
   subtitle?: string;
-  flavors: MenuFlavor[];
+  flavors?: MenuFlavor[];
   prices?: MenuPrice[];
   unitLabel?: string;
   unitPrice?: string;
+  sections?: MenuSection[];
 };
 
 const MENU_GROUPS: MenuGroup[] = [
@@ -140,9 +144,84 @@ const MENU_GROUPS: MenuGroup[] = [
       { name: "Raphaello" }, { name: "Romeu e Julieta" },
     ],
   },
+  {
+    title: "Natal 2026",
+    subtitle: "Sabores que aquecem o coração e tornam o Natal ainda mais doce. Encomendas até 18 de dezembro.",
+    sections: [
+      { title: "Docinhos", flavors: [
+        { id: "natal-caixa-docinhos-gourmet", name: "Caixa Docinhos Gourmet", price: "80,00" },
+        { id: "natal-docinhos-especiais", name: "Docinhos Especiais", price: "58,00" },
+      ] },
+      { title: "Mini Panetone Recheado", flavors: [
+        { id: "natal-mini-panetone-ninho", name: "Ninho com geleia de frutas vermelhas", price: "38,00" },
+        { id: "natal-mini-panetone-kinder", name: "Kinder", price: "38,00" },
+        { id: "natal-mini-panetone-brigadeiro", name: "Brigadeiro", price: "38,00" },
+      ] },
+      { title: "Bits na Caneca", flavors: [
+        { id: "natal-bits-na-caneca", name: "Bits na Caneca", price: "65,00" },
+      ] },
+      { title: "Pães", flavors: [
+        { id: "natal-pao-de-mel", name: "Pão de Mel Natalino", price: "10,00" },
+      ] },
+      { title: "Caseirinho", flavors: [
+        { id: "natal-caseirinho-nozes", name: "Caseirinho de Nozes", price: "48,00" },
+      ] },
+      { title: "Sobremesas", flavors: [
+        { id: "natal-banoffe", name: "Banoffe", price: "145,00" },
+        { id: "natal-pave", name: "Pavê", price: "145,00" },
+        { id: "natal-bombom-morango", name: "Bombom de Morango", price: "160,00" },
+      ] },
+      { title: "Torta", flavors: [
+        { id: "natal-cheesecake", name: "Cheesecake", price: "180,00" },
+      ] },
+    ],
+  },
 ];
 
-const FullMenu = () => (
+const FullMenu = () => {
+  const { add } = useCart();
+  const renderFlavors = (flavors: MenuFlavor[]) => (
+    <ul className="space-y-2">
+      {flavors.map((flavor) => {
+        const product = flavor.id ? productById(flavor.id) : undefined;
+        return (
+          <li key={flavor.id ?? flavor.name} className="flex items-center justify-between gap-3 border-b border-marrom/10 pb-2 last:border-0">
+            {product?.img && (
+              <Img
+                src={product.img}
+                alt={flavor.name}
+                loading="lazy"
+                wrapperClassName="h-14 w-14 shrink-0 rounded-xl bg-white ring-1 ring-marrom/10"
+                className="h-full w-full object-contain p-0.5"
+              />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="text-[13px] font-medium text-ink">{flavor.name}</span>
+              {flavor.description && <span className="block text-[11.5px] leading-relaxed text-ink/55">{flavor.description}</span>}
+            </span>
+            {flavor.id && product ? (
+              <span className="shrink-0 text-right">
+                <span className="block text-[11px] font-semibold text-marrom-deep">R$ {flavor.price}</span>
+                <button
+                  type="button"
+                  className="mt-1 rounded-full bg-salvia-deep px-3 py-1.5 text-[11px] font-semibold text-creme transition hover:bg-salvia-deep/90"
+                  onClick={() => {
+                    add(product);
+                    toast.success(`${product.name} adicionado ao pedido`);
+                  }}
+                >
+                  Adicionar
+                </button>
+              </span>
+            ) : flavor.price ? (
+              <span className="shrink-0 text-[12px] font-semibold text-marrom-deep">R$ {flavor.price}</span>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return (
   <section className="px-5 py-10">
     <div className="max-w-5xl mx-auto">
       <div className="text-center mb-6">
@@ -154,26 +233,28 @@ const FullMenu = () => (
         />
         <GoldRule className="mx-auto mt-3 text-dourado" width={130} />
       </div>
+      <div className="mb-5 rounded-2xl border border-dourado/40 bg-creme-deep/50 px-4 py-3 text-center text-[12px] font-semibold tracking-wide text-marrom-deep">
+        ENCOMENDAS DE NATAL ATÉ 18 DE DEZEMBRO
+      </div>
       <div className="grid gap-3 md:grid-cols-2">
         {MENU_GROUPS.map((group) => (
-          <details key={group.title} className="card-lux rounded-3xl overflow-hidden">
+          <details id={group.title === "Natal 2026" ? "natal-2026-menu" : undefined} key={group.title} className="card-lux rounded-3xl overflow-hidden">
             <summary className="cursor-pointer list-none px-5 py-4 flex items-center gap-3">
               <span className="font-serif text-lg text-ink">{group.title}</span>
               <span aria-hidden="true" className="ml-auto text-xl text-rosa-deep">+</span>
             </summary>
             <div className="px-5 pb-5">
               {group.subtitle && <p className="text-[12px] text-ink/60 mb-3">{group.subtitle}</p>}
-              <ul className="space-y-2">
-                {group.flavors.map((flavor) => (
-                  <li key={flavor.name} className="flex items-start justify-between gap-3 border-b border-marrom/10 pb-2 last:border-0">
-                    <span>
-                      <span className="text-[13px] font-medium text-ink">{flavor.name}</span>
-                      {flavor.description && <span className="block text-[11.5px] leading-relaxed text-ink/55">{flavor.description}</span>}
-                    </span>
-                    {flavor.price && <span className="shrink-0 text-[12px] font-semibold text-marrom-deep">R$ {flavor.price}</span>}
-                  </li>
-                ))}
-              </ul>
+              {group.sections ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {group.sections.map((section) => (
+                    <div key={section.title}>
+                      <h4 className="mb-2 font-serif text-base text-ink">{section.title}</h4>
+                      {renderFlavors(section.flavors)}
+                    </div>
+                  ))}
+                </div>
+              ) : renderFlavors(group.flavors ?? [])}
               {group.prices && (
                 <div className="mt-4">
                   <p className="text-[11px] font-semibold text-marrom-deep mb-2">Tamanhos e valores</p>
@@ -199,7 +280,8 @@ const FullMenu = () => (
       </div>
     </div>
   </section>
-);
+  );
+};
 
 const Catalog = () => {
   const [params, setParams] = useSearchParams();
@@ -262,6 +344,12 @@ const Catalog = () => {
               </button>
             )}
           </label>
+          <a
+            href="#natal-2026-menu"
+            className="mt-3 flex min-h-11 items-center justify-center rounded-2xl border border-dourado/40 bg-creme-deep/45 px-4 text-center text-[12px] font-semibold tracking-wide text-marrom-deep transition hover:bg-creme-deep/70"
+          >
+            Cardápio de Natal 2026 · encomendas até 18 de dezembro ↓
+          </a>
         </div>
       </section>
 

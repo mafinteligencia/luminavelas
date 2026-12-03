@@ -234,18 +234,24 @@ const Order = () => {
                   const size = p.sizes?.find((s) => s.id === l.sizeId);
                   return (
                     <li key={l.key} className="py-3 flex items-center gap-3">
-                      <picture className="block shrink-0">
-                        {p.img.startsWith("/catalog/") && p.img.endsWith(".jpg") && (
-                          <source srcSet={p.img.replace(/\.jpg$/i, ".webp")} type="image/webp" />
-                        )}
-                        <img
-                          src={p.img}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          className="w-14 h-14 rounded-2xl object-cover"
-                        />
-                      </picture>
+                      {p.img ? (
+                        <picture className="block shrink-0">
+                          {p.img.startsWith("/catalog/") && p.img.endsWith(".jpg") && (
+                            <source srcSet={p.img.replace(/\.jpg$/i, ".webp")} type="image/webp" />
+                          )}
+                          <img
+                            src={p.img}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="w-14 h-14 rounded-2xl object-cover"
+                          />
+                        </picture>
+                      ) : (
+                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-creme-deep text-salvia-deep">
+                          <IconCake className="h-6 w-6" />
+                        </span>
+                      )}
                       <div className="flex-1 min-w-0">
                         <p className="text-[13.5px] font-semibold text-ink leading-tight">
                           {p.name}
@@ -253,7 +259,9 @@ const Order = () => {
                         <p className="text-[11.5px] text-ink/55">
                           {size
                             ? `${size.label} · ${size.hint}`
-                            : p.desc.slice(0, 40) + "…"}
+                            : p.price !== undefined
+                              ? `R$ ${p.price.toFixed(2).replace(".", ",")}`
+                              : p.desc.slice(0, 40) + "…"}
                         </p>
                         {l.note && (
                           <p className="text-[11px] text-rosa-deep">{l.note}</p>

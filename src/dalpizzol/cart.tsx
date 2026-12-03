@@ -130,7 +130,8 @@ export const describeLine = (l: CartLine) => {
   const p = productById(l.productId);
   if (!p) return "";
   const size = p.sizes?.find((s) => s.id === l.sizeId);
-  return `${l.qty}x ${p.name}${size ? ` — ${size.label} (${size.hint})` : ""}${l.note ? ` · ${l.note}` : ""}`;
+  const price = p.price === undefined ? "" : ` — R$ ${p.price.toFixed(2).replace(".", ",")}`;
+  return `${l.qty}x ${p.name}${size ? ` — ${size.label} (${size.hint})` : price}${l.note ? ` · ${l.note}` : ""}`;
 };
 
 export const buildOrderMessage = (lines: CartLine[], d: OrderDetails) => {
@@ -161,5 +162,5 @@ export const buildQuickMessage = (p: Product, size?: Size, qty = 1) =>
   waMessage(
     `Olá, ${BRAND.name}! 🍰 Gostaria de encomendar: ${qty}x ${p.name}${
       size ? ` — ${size.label} (${size.hint})` : ""
-    }. Podem me confirmar disponibilidade e valores?`,
+    }${!size && p.price !== undefined ? ` — R$ ${p.price.toFixed(2).replace(".", ",")}` : ""}. Podem me confirmar disponibilidade e valores?`,
   );
