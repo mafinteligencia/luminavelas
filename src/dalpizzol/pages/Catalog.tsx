@@ -315,10 +315,17 @@ const ChristmasMenuHighlight = ({ onSelect }: { onSelect: (product: Product) => 
                           <button
                             type="button"
                             onClick={() => onSelect(product)}
-                            className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-2 text-left transition hover:bg-creme-deep/65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-salvia-deep"
+                            className="flex min-h-[58px] w-full items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left transition hover:bg-creme-deep/65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-salvia-deep"
                             aria-label={`Ver ${flavor.name}, R$ ${flavor.price}`}
                           >
-                            <span className="text-[12px] leading-snug text-ink sm:text-[13px]">{flavor.name}</span>
+                            <Img
+                              src={product.img}
+                              alt=""
+                              loading="lazy"
+                              wrapperClassName="h-11 w-11 shrink-0 rounded-xl bg-white ring-1 ring-dourado/25"
+                              className="h-full w-full rounded-xl object-cover"
+                            />
+                            <span className="min-w-0 flex-1 text-[12px] leading-snug text-ink sm:text-[13px]">{flavor.name}</span>
                             <span className="shrink-0 text-[11px] font-semibold text-marrom-deep">R$ {flavor.price}</span>
                           </button>
                         ) : (
