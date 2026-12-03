@@ -76,8 +76,10 @@ export const ProductCard = ({
           alt={product.name}
           loading="lazy"
           className={cn(
-            "w-full object-cover",
-            compact ? "h-40" : "h-44 sm:h-48",
+            "w-full",
+            product.id === "natal-bombom-morango"
+              ? "h-44 object-contain bg-creme-deep sm:h-48"
+              : cn("object-cover", compact ? "h-40" : "h-44 sm:h-48"),
           )}
         />
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-marrom-deep/35 via-marrom-deep/8 to-transparent pointer-events-none" />
@@ -104,8 +106,14 @@ export const ProductCard = ({
               : `${product.sizes[0].label} · ${product.sizes[0].hint}`}
           </p>
         )}
+        {!product.sizes && product.price !== undefined && (
+          <p className="mt-2 text-[11px] font-semibold text-salvia-deep">
+            R$ {product.price.toFixed(2).replace(".", ",")}
+          </p>
+        )}
       </div>
     </button>
     <FavButton id={product.id} className="absolute top-2.5 right-2.5" />
   </motion.article>
 );
+
