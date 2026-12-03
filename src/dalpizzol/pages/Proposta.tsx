@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import logo from "@/assets/dalpizzol/logo-oficial.webp";
 import heroCake from "@/assets/dalpizzol/bolo-camadas.webp";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 type Offer = {
   number: string;
@@ -24,7 +25,7 @@ type Offer = {
   note: string;
   icon: LucideIcon;
   span?: string;
-  visual?: "door" | "counter" | "card";
+  visual?: "door" | "plaque" | "card";
 };
 
 const marqueeStyles = [
@@ -49,54 +50,49 @@ const offers: Offer[] = [
     number: "01",
     label: "Ponto de venda",
     title: "Adesivo de porta",
-    description:
-      "Peça em formato A4 com QR Code para levar quem passa pela loja direto ao catálogo online.",
+    description: "QR Code leva direto ao site oficial da Dalpizzol.",
     price: "R$ 147",
-    note: "21 × 29,7 cm · valor da referência enviada",
+    note: "A4 · português, inglês e espanhol",
     icon: QrCode,
     visual: "door",
   },
   {
     number: "02",
     label: "Ponto de venda",
-    title: "Adesivo de balcão",
-    description:
-      "Uma segunda chamada para conhecer o catálogo, pensada para o balcão da doceria.",
-    price: "A confirmar",
-    note: "Os R$ 79 da referência são da placa acrílica em L, não deste adesivo.",
+    title: "Placa de acrílico em L",
+    description: "Placa de balcão com QR Code para o site.",
+    price: "R$ 79",
+    note: "10 × 15 cm",
     icon: Tag,
-    visual: "counter",
+    visual: "plaque",
   },
   {
     number: "03",
     label: "Material impresso",
     title: "Cartões de visita",
-    description:
-      "Cartão com a identidade oficial, contatos da doceria e caminho rápido para o site.",
+    description: "Contatos e endereço do site sempre à mão.",
     price: "R$ 129",
-    note: "100 unidades · 9 × 5 cm · valor da referência enviada",
+    note: "100 unidades · 9 × 5 cm",
     icon: CreditCard,
     visual: "card",
   },
   {
     number: "04",
     label: "Campanha digital",
-    title: "Natal em 9 artes",
-    description:
-      "Nove peças criativas para apresentar os doces da temporada e conduzir o público ao catálogo.",
+    title: "Pack de Natal · 9 artes",
+    description: "Artes premium para Feed e Story.",
     price: "R$ 261",
-    note: "9 artes × R$ 29 por arte, com Feed + Story conforme a referência enviada",
+    note: "9 × R$ 29",
     icon: Sparkles,
     span: "xl:col-span-3",
   },
   {
     number: "05",
-    label: "Mídia paga",
-    title: "Gestão de anúncios",
-    description:
-      "Planejamento, acompanhamento e otimização da campanha; configuração e ativação como cortesia no pacote completo.",
-    price: "A definir",
-    note: "Configuração/ativação de R$ 500 como cortesia (R$ 0); mídia à parte",
+    label: "Cortesia no pacote completo",
+    title: "Ativação dos anúncios",
+    description: "Configuração e ativação da campanha incluídas.",
+    price: "R$ 0",
+    note: "De R$ 500 · cortesia",
     icon: Megaphone,
     span: "xl:col-span-3",
   },
@@ -113,7 +109,7 @@ const OfferCard = ({ item }: { item: Offer }) => {
     ? `/proposta2026/materiais/${
         item.visual === "door"
           ? "adesivo-porta-a4-pt-en-es"
-          : item.visual === "counter"
+          : item.visual === "plaque"
             ? "adesivo-balcao-site"
             : "cartao-visita-frente-verso"
       }.png`
@@ -128,24 +124,45 @@ const OfferCard = ({ item }: { item: Offer }) => {
     >
       {item.visual && visualSrc && (
         <figure className="relative -mx-6 -mt-6 mb-5 overflow-hidden rounded-t-[25px] bg-[#17241a] sm:-mx-7 sm:-mt-7">
-          <img
-            src={visualSrc}
-            alt={
-              item.visual === "door"
-                ? "Adesivo A4 de porta com QR para o cardápio em português, inglês e espanhol"
-                : item.visual === "counter"
-                  ? "Adesivo com QR e chamada para o site da Doceria Dalpizzol"
-                  : "Cartão de visita da Doceria Dalpizzol, frente e verso"
-            }
-            className="block h-[260px] w-full object-contain sm:h-[320px]"
-            width={item.visual === "door" ? "235" : item.visual === "counter" ? "270" : "358"}
-            height={item.visual === "door" ? "390" : item.visual === "counter" ? "350" : "270"}
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption className="absolute bottom-3 left-3 rounded-full border border-white/40 bg-[#142018]/80 px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[.14em] text-[#fff1d1] backdrop-blur-sm">
-            Material da referência enviada
-          </figcaption>
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                className="group/preview relative block h-[260px] w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e5ca82] sm:h-[320px]"
+                aria-label={`Ampliar arte em alta resolução: ${item.title}`}
+              >
+                <img
+                  src={visualSrc}
+                  alt={item.visual === "door"
+                    ? "Arte final do adesivo A4 para a porta, com QR Code e mensagem em português, inglês e espanhol"
+                    : item.visual === "plaque"
+                      ? "Arte final da placa de acrílico em L, com QR Code para o site da Dalpizzol"
+                      : "Arte final dos cartões de visita da Doceria Dalpizzol, frente e verso"}
+                  className="block h-full w-full object-contain"
+                  width={item.visual === "card" ? "1672" : "1024"}
+                  height={item.visual === "card" ? "943" : "1536"}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="absolute bottom-3 left-3 rounded-full border border-white/40 bg-[#142018]/85 px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[.14em] text-[#fff1d1] backdrop-blur-sm transition group-hover/preview:bg-[#7b2427]">
+                  Clique para ampliar · alta resolução
+                </span>
+              </button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[96vh] max-w-[96vw] border-[#d4b36e]/45 bg-[#101812] p-3 sm:p-5">
+              <DialogTitle className="sr-only">Ampliar arte em alta resolução: {item.title}</DialogTitle>
+              <img
+                src={visualSrc}
+                alt={item.visual === "door"
+                  ? "Arte final do adesivo A4 para a porta, com QR Code e mensagem em português, inglês e espanhol"
+                  : item.visual === "plaque"
+                    ? "Arte final da placa de acrílico em L, com QR Code para o site da Dalpizzol"
+                    : "Arte final dos cartões de visita da Doceria Dalpizzol, frente e verso"}
+                className="mx-auto block max-h-[88vh] w-auto max-w-full object-contain"
+                decoding="async"
+              />
+            </DialogContent>
+          </Dialog>
         </figure>
       )}
 
@@ -251,7 +268,7 @@ const Proposta = () => {
               <span className="italic text-[#e5c977]">ao digital.</span>
             </h1>
             <p className="mt-6 max-w-[48ch] text-[14px] leading-[1.8] text-[#e8ddc6]/75 sm:text-[16px]">
-              Uma proposta de Natal para conectar a experiência na loja à campanha online: materiais impressos, nove artes sazonais e gestão de anúncios.
+              O site oficial já pode aparecer na bio, no WhatsApp e nos posts da Dalpizzol.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#materiais" className="inline-flex items-center gap-2 rounded-full bg-[#8f2027] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[.13em] text-[#fff1d1] shadow-[0_12px_35px_rgba(85,13,21,.35)] transition hover:bg-[#a42b32]">
@@ -261,6 +278,15 @@ const Proposta = () => {
                 <MessageCircle size={15} aria-hidden="true" /> Conversar
               </a>
             </div>
+            <a
+              href="https://doceriadalpizzol.com.br"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex flex-col gap-1 rounded-2xl border border-[#d5b66e]/40 bg-white/[.05] px-5 py-3 transition hover:bg-white/[.09]"
+            >
+              <span className="text-[9px] uppercase tracking-[.2em] text-[#d9bb70]">Site oficial · link para divulgar</span>
+              <span className="font-serif text-[18px] text-[#fff3d9] sm:text-[20px]">doceriadalpizzol.com.br</span>
+            </a>
             <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#d4b36e]/20 pt-5 text-[10px] uppercase tracking-[.16em] text-[#d7c9ab]/70">
               <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> 5 frentes</span>
               <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> 9 artes de Natal</span>
@@ -278,8 +304,8 @@ const Proposta = () => {
                 fetchPriority="high"
               />
               <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
-                <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-[#e1c579]">Uma temporada de encontros</p>
-                <p className="font-serif text-[20px] text-[#fff2d7] sm:text-[23px]">Natal Dalpizzol</p>
+                <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-[#e1c579]">Natal 2026</p>
+                <p className="font-serif text-[20px] text-[#fff2d7] sm:text-[23px]">Feito com carinho</p>
               </div>
             </div>
             <div className="absolute -bottom-5 -left-4 hidden rounded-2xl border border-[#d7b96e]/35 bg-[#1b291e] px-5 py-3 shadow-xl sm:block">
@@ -296,11 +322,11 @@ const Proposta = () => {
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[.26em] text-[#8b6637]">A proposta · 2026</p>
               <h2 className="mt-3 max-w-[17ch] font-serif text-[37px] leading-[1.02] tracking-[-.025em] text-[#243126] sm:text-[48px]">
-                Cinco frentes, uma mesma presença.
+                Da loja ao celular.
               </h2>
             </div>
             <p className="max-w-[40ch] text-[13px] leading-[1.7] text-[#5a6258] sm:text-[14px]">
-              Do primeiro contato na porta da loja até a divulgação dos doces de Natal nas redes.
+              Materiais com QR Code, site e campanha de Natal.
             </p>
           </div>
 
@@ -324,7 +350,10 @@ const Proposta = () => {
                 <MapPin size={17} aria-hidden="true" />
               </span>
               <p className="max-w-[65ch] text-[12px] leading-[1.65] text-[#4c564a]">
-                Porta: R$ 147; 100 cartões: R$ 129; 9 artes: R$ 261 (9 × R$ 29). Os R$ 79 da referência eram da placa acrílica em L, não do novo adesivo de balcão. O total do pacote depende do preço desse adesivo e dos honorários da gestão contínua.
+                <span className="font-serif text-[18px] text-[#263328]">Kit Essencial · R$ 199</span>
+                <span className="block">Adesivo A4 + placa de acrílico</span>
+                <span className="mt-2 block font-serif text-[18px] text-[#263328]">Kit Completo · R$ 299</span>
+                <span className="block">Kit Essencial + 100 cartões</span>
               </p>
             </div>
             <a href="#investimento" className="inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[.12em] text-[#6e2027] hover:text-[#a03636]">
@@ -343,7 +372,7 @@ const Proposta = () => {
             </h2>
           </div>
           <p className="max-w-[42ch] text-[13px] leading-[1.7] text-[#ded3ba]/75 sm:text-[14px]">
-            Nove posts em movimento contínuo, com a peça inteira visível e sem setas ou controladores.
+            Toque em uma arte para ver o arquivo completo.
           </p>
         </div>
 
@@ -357,17 +386,42 @@ const Proposta = () => {
                   aria-hidden={duplicate}
                   className="w-[232px] shrink-0 snap-start sm:w-[270px] lg:w-[292px]"
                 >
-                  <div className="overflow-hidden rounded-[22px] border border-[#d1b46f]/50 bg-[#0d150f] p-1.5 shadow-[0_20px_55px_rgba(0,0,0,.3)]">
-                    <img
-                      src={art.src}
-                      alt={duplicate ? "" : "Arte natalina " + art.number + " da Doceria Dalpizzol"}
-                      className="block aspect-[4/5] w-full rounded-[16px] object-contain"
-                      width="1122"
-                      height="1402"
-                      loading="eager"
-                      decoding="async"
-                    />
-                  </div>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button
+                        type="button"
+                        disabled={duplicate}
+                        aria-label={duplicate ? undefined : `Ampliar arte de Natal ${art.number}`}
+                        className="group/art block w-full cursor-zoom-in overflow-hidden rounded-[22px] border border-[#d1b46f]/50 bg-[#0d150f] p-1.5 text-left shadow-[0_20px_55px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5ca82] disabled:cursor-default"
+                      >
+                        <span className="relative block">
+                          <img
+                            src={art.src}
+                            alt={duplicate ? "" : "Arte natalina " + art.number + " da Doceria Dalpizzol"}
+                            className="block aspect-[4/5] w-full rounded-[16px] object-contain"
+                            width="1122"
+                            height="1402"
+                            loading="eager"
+                            decoding="async"
+                          />
+                          {!duplicate && <span className="absolute inset-x-2 bottom-2 rounded-full bg-[#142018]/85 px-2 py-1 text-center text-[8px] font-semibold uppercase tracking-[.12em] text-[#fff1d1] opacity-0 transition group-hover/art:opacity-100">Ampliar arte</span>}
+                        </span>
+                      </button>
+                    </DialogTrigger>
+                    {!duplicate && (
+                      <DialogContent className="max-h-[96vh] max-w-[96vw] border-[#d4b36e]/45 bg-[#101812] p-3 sm:p-5">
+                        <DialogTitle className="sr-only">Arte de Natal {art.number} · arquivo em alta resolução</DialogTitle>
+                        <img
+                          src={art.src}
+                          alt={`Arte natalina ${art.number} da Doceria Dalpizzol`}
+                          className="mx-auto block max-h-[88vh] w-auto max-w-full object-contain"
+                          width="1122"
+                          height="1402"
+                          decoding="async"
+                        />
+                      </DialogContent>
+                    )}
+                  </Dialog>
                   {!duplicate && (
                     <figcaption className="mt-3 flex items-center gap-2 px-1 text-[9px] font-semibold uppercase tracking-[.2em] text-[#e4d3a8]/70">
                       <span className="h-px w-5 bg-[#d1ae63]" /> Post {art.number}
@@ -380,7 +434,7 @@ const Proposta = () => {
         </div>
 
         <p className="mx-auto mt-7 max-w-7xl px-5 text-[10px] uppercase tracking-[.15em] text-[#e4d3a8]/50 sm:px-8 lg:px-12">
-          Nove peças · direção visual natalina · movimento sem setas ou controladores
+          Pack de Natal · 9 artes · R$ 261
         </p>
       </section>
 
@@ -391,30 +445,26 @@ const Proposta = () => {
               <Megaphone size={14} aria-hidden="true" /> 05 · Mídia paga
             </p>
             <h2 className="mt-4 max-w-[16ch] font-serif text-[40px] leading-[1.02] tracking-[-.025em] text-[#243126] sm:text-[52px]">
-              A campanha não termina na publicação.
+              Anúncios prontos para ativar.
             </h2>
             <p className="mt-5 max-w-[55ch] text-[14px] leading-[1.8] text-[#596257]">
-              A gestão acompanha os anúncios de Natal para manter a comunicação ativa e ajustar a veiculação durante o período combinado.
+              Configuração e ativação, normalmente R$ 500, por R$ 0 no pacote completo de Natal.
             </p>
-            <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              {["Planejamento da veiculação", "Configuração dos anúncios", "Acompanhamento da campanha", "Otimizações durante o período"].map((line) => (
-                <p key={line} className="flex items-center gap-2 text-[12px] text-[#4c584b]">
-                  <Check size={15} className="shrink-0 text-[#79805b]" aria-hidden="true" /> {line}
-                </p>
-              ))}
-            </div>
+            <a href="https://doceriadalpizzol.com.br" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 font-serif text-[17px] text-[#742129] hover:underline">
+              doceriadalpizzol.com.br <ArrowRight size={14} aria-hidden="true" />
+            </a>
           </div>
 
           <aside className="rounded-[28px] border border-[#c7a45b]/45 bg-[#e9dfc8] p-6 shadow-[0_18px_45px_rgba(44,52,40,.09)] sm:p-8">
-            <p className="text-[10px] font-semibold uppercase tracking-[.23em] text-[#8b6637]">Investimento de mídia</p>
-            <p className="mt-3 font-serif text-[38px] leading-none text-[#263328] sm:text-[44px]">R$ 250<span className="ml-2 text-[18px] text-[#69715d]">/ semana</span></p>
+            <p className="text-[10px] font-semibold uppercase tracking-[.23em] text-[#8b6637]">Ativação dos anúncios</p>
+            <p className="mt-3 font-serif text-[38px] leading-none text-[#263328] sm:text-[44px]">R$ 0</p>
             <p className="mt-4 text-[12px] leading-[1.7] text-[#5f6659]">
-              R$ 250 por semana, como sugerido na referência, para pagamento direto às plataformas. Essa verba é separada dos honorários de gestão.
+              De R$ 500 · cortesia no pacote completo.
             </p>
             <div className="my-6 h-px bg-[#c7a45b]/45" />
-            <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#8b6637]">Configuração e ativação</p>
-            <p className="mt-2 font-serif text-[25px] text-[#742129]">R$ 0*</p>
-            <p className="mt-2 text-[11px] leading-relaxed text-[#69715d]">*Cortesia no pacote completo; a referência informa R$ 500. Honorários da gestão contínua ficam a alinhar.</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#8b6637]">Verba sugerida</p>
+            <p className="mt-2 font-serif text-[25px] text-[#742129]">R$ 250 / semana</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-[#69715d]">Paga às plataformas · separada do pacote.</p>
           </aside>
         </div>
       </section>
@@ -422,16 +472,20 @@ const Proposta = () => {
       <section id="investimento" className="border-t border-[#d5b66e]/25 bg-[#142018] py-16 sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:px-12">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[.25em] text-[#d9bb70]">Próximo passo</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[.25em] text-[#d9bb70]">Pacote Completo de Natal</p>
             <h2 className="mt-3 max-w-[19ch] font-serif text-[36px] leading-[1.04] text-[#fff0d3] sm:text-[46px]">
-              Fechar os detalhes e o investimento final.
+              R$ 560
             </h2>
             <p className="mt-4 max-w-[65ch] text-[13px] leading-[1.75] text-[#ded3ba]/75">
-              A referência anterior somava R$ 299 do kit completo com R$ 174 do pack de seis artes (total R$ 473). Este escopo usa nove artes (R$ 261) e troca a placa acrílica pelo adesivo de balcão; falta definir o preço desse adesivo e os honorários da gestão contínua. A verba de mídia sugerida é R$ 250 por semana, à parte.
+              Kit Completo R$ 299 + pack de 9 artes R$ 261. Ativação dos anúncios: R$ 0.
             </p>
           </div>
           <a href={whatsappHref} target="_blank" rel="noreferrer" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#8f2027] px-7 py-4 text-[11px] font-semibold uppercase tracking-[.12em] text-[#fff1d1] shadow-[0_14px_38px_rgba(85,13,21,.35)] transition hover:bg-[#a42b32]">
-            <MessageCircle size={17} aria-hidden="true" /> Alinhar pelo WhatsApp
+            <MessageCircle size={17} aria-hidden="true" /> Quero este pacote
+          </a>
+          <a href="https://doceriadalpizzol.com.br" target="_blank" rel="noreferrer" className="md:col-span-2 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-[#d9bb70]/30 px-5 py-3 text-center font-serif text-[17px] text-[#f4e8cc] hover:bg-white/[.05]">
+            O link oficial da Dalpizzol: <span className="text-[#e5ca82]">doceriadalpizzol.com.br</span>
+            <span className="w-full text-[9px] font-sans uppercase tracking-[.18em] text-[#ded3ba]/60">Bio do Instagram · WhatsApp · posts</span>
           </a>
         </div>
       </section>
@@ -453,3 +507,4 @@ const Proposta = () => {
 };
 
 export default Proposta;
+
