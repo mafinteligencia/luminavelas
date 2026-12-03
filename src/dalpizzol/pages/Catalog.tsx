@@ -323,7 +323,7 @@ const ChristmasMenuHighlight = ({ onSelect }: { onSelect: (product: Product) => 
                               alt=""
                               loading="lazy"
                               wrapperClassName="h-11 w-11 shrink-0 rounded-xl bg-white ring-1 ring-dourado/25"
-                              className="h-full w-full rounded-xl object-cover"
+                              className={product.id === "natal-bombom-morango" ? "h-full w-full rounded-xl object-contain p-0.5" : "h-full w-full rounded-xl object-cover"}
                             />
                             <span className="min-w-0 flex-1 text-[12px] leading-snug text-ink sm:text-[13px]">{flavor.name}</span>
                             <span className="shrink-0 text-[11px] font-semibold text-marrom-deep">R$ {flavor.price}</span>
