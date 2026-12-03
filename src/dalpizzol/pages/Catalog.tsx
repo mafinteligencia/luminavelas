@@ -283,6 +283,64 @@ const FullMenu = () => {
   );
 };
 
+// Área sazonal destacada; remover após o encerramento da campanha de Natal 2026.
+const ChristmasMenuHighlight = ({ onSelect }: { onSelect: (product: Product) => void }) => {
+  const christmas = MENU_GROUPS.find((group) => group.title === "Natal 2026");
+  if (!christmas?.sections) return null;
+
+  return (
+    <section id="natal-menu-highlight" className="scroll-mt-36 px-5 pt-6" aria-labelledby="natal-menu-title">
+      <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[28px] border border-dourado/35 bg-creme-deep/70 p-4 shadow-[0_16px_42px_rgba(69,65,50,0.12)] sm:p-6">
+        <div className="pointer-events-none absolute inset-0 opacity-35">
+          <FloralPattern color="#8B805B" opacity={0.12} />
+        </div>
+        <div className="relative">
+          <div className="mb-5 text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-marrom-deep">Edição especial · Natal 2026</p>
+            <h2 id="natal-menu-title" className="mt-1 font-serif text-[25px] leading-tight text-ink sm:text-[32px]">Cardápio de Natal</h2>
+            <p className="mx-auto mt-2 max-w-xl text-[12px] leading-relaxed text-ink/65 sm:text-[13px]">
+              {christmas.subtitle} Toque em um doce para ver os detalhes e adicionar ao pedido.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {christmas.sections.map((section) => (
+              <article key={section.title} className="rounded-2xl border border-dourado/25 bg-[#fffdf7]/90 p-4">
+                <h3 className="mb-2 border-b border-dourado/30 pb-2 font-serif text-[18px] text-salvia-deep">{section.title}</h3>
+                <ul className="space-y-1">
+                  {section.flavors.map((flavor) => {
+                    const product = flavor.id ? productById(flavor.id) : undefined;
+                    return (
+                      <li key={flavor.id ?? flavor.name}>
+                        {product ? (
+                          <button
+                            type="button"
+                            onClick={() => onSelect(product)}
+                            className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-2 text-left transition hover:bg-creme-deep/65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-salvia-deep"
+                            aria-label={`Ver ${flavor.name}, R$ ${flavor.price}`}
+                          >
+                            <span className="text-[12px] leading-snug text-ink sm:text-[13px]">{flavor.name}</span>
+                            <span className="shrink-0 text-[11px] font-semibold text-marrom-deep">R$ {flavor.price}</span>
+                          </button>
+                        ) : (
+                          <div className="flex min-h-10 items-center justify-between gap-3 px-2">
+                            <span className="text-[12px] leading-snug text-ink sm:text-[13px]">{flavor.name}</span>
+                            {flavor.price && <span className="shrink-0 text-[11px] font-semibold text-marrom-deep">R$ {flavor.price}</span>}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-[10px] text-ink/50">Encomendas de Natal até 18 de dezembro · Seção sazonal, disponível durante a campanha.</p>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const Catalog = () => {
   const [params, setParams] = useSearchParams();
   const cat = params.get("cat") ?? "todos";
@@ -315,7 +373,7 @@ const Catalog = () => {
 
   const showChristmasMenu = () => {
     setCat("natal");
-    document.getElementById("catalog-products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => document.getElementById("natal-menu-highlight")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
 
   return (
@@ -436,6 +494,8 @@ const Catalog = () => {
           </div>
         </div>
       </div>
+
+      {cat === "natal" && !q.trim() && <ChristmasMenuHighlight onSelect={setOpen} />}
 
       <section id="catalog-products" className="scroll-mt-36 px-5 pt-5">
         <div className="max-w-5xl mx-auto">
