@@ -295,7 +295,11 @@ const Catalog = () => {
     return PRODUCTS.filter(
       (p) =>
         (cat === "todos" ||
-          (cat === "favoritos" ? favIds.includes(p.id) : p.category === cat)) &&
+          (cat === "natal"
+            ? p.id.startsWith("natal-")
+            : cat === "favoritos"
+              ? favIds.includes(p.id)
+              : p.category === cat)) &&
         (!nq ||
           normalize(`${p.name} ${p.desc} ${p.tags?.join(" ") ?? ""}`).includes(
             nq,
@@ -307,6 +311,11 @@ const Catalog = () => {
     if (id === "todos") params.delete("cat");
     else params.set("cat", id);
     setParams(params, { replace: true });
+  };
+
+  const showChristmasMenu = () => {
+    setCat("natal");
+    document.getElementById("catalog-products")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -344,12 +353,46 @@ const Catalog = () => {
               </button>
             )}
           </label>
-          <a
-            href="#natal-2026-menu"
-            className="mt-3 flex min-h-11 items-center justify-center rounded-2xl border border-dourado/40 bg-creme-deep/45 px-4 text-center text-[12px] font-semibold tracking-wide text-marrom-deep transition hover:bg-creme-deep/70"
-          >
-            Cardápio de Natal 2026 · encomendas até 18 de dezembro ↓
-          </a>
+          <div className="relative mt-6 overflow-hidden rounded-[28px] bg-salvia-deep text-creme shadow-[0_18px_42px_rgba(69,65,50,0.18)]">
+            <div className="pointer-events-none absolute inset-0">
+              <FloralPattern color="#F2EDDC" opacity={0.12} />
+            </div>
+            <div className="relative grid gap-5 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-creme/75">
+                  Edição especial · Natal 2026
+                </p>
+                <h2 className="mt-2 max-w-xl font-serif text-[23px] leading-tight text-creme sm:text-[29px]">
+                  Os doces de Natal já estão no cardápio
+                </h2>
+                <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-creme/80 sm:text-[13px]">
+                  Explore os sabores da temporada e escolha seus favoritos. Encomendas até 18 de dezembro.
+                </p>
+                <button
+                  type="button"
+                  onClick={showChristmasMenu}
+                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-creme px-4 py-2 text-[12px] font-semibold text-salvia-deep transition hover:bg-white"
+                >
+                  Ver doces de Natal <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-2" aria-hidden="true">
+                {["natal-bombom-morango", "natal-mini-panetone-ninho", "natal-caixa-docinhos-gourmet"].map((id) => {
+                  const product = productById(id);
+                  return product?.img ? (
+                    <Img
+                      key={id}
+                      src={product.img}
+                      alt=""
+                      loading="lazy"
+                      wrapperClassName="h-14 w-14 shrink-0 rounded-2xl bg-white/15 ring-1 ring-white/25 sm:h-[72px] sm:w-[72px]"
+                      className="h-full w-full rounded-2xl object-cover"
+                    />
+                  ) : null;
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -358,6 +401,9 @@ const Catalog = () => {
           <div className="flex gap-2 px-5 py-3 w-max md:max-w-5xl md:mx-auto md:w-auto">
             <Chip active={cat === "todos"} onClick={() => setCat("todos")}>
               Todos
+            </Chip>
+            <Chip active={cat === "natal"} onClick={() => setCat("natal")}>
+              ✦ Natal 2026
             </Chip>
             {CATEGORIES.map((c) => (
               <Chip
@@ -391,7 +437,7 @@ const Catalog = () => {
         </div>
       </div>
 
-      <section className="px-5 pt-5">
+      <section id="catalog-products" className="scroll-mt-36 px-5 pt-5">
         <div className="max-w-5xl mx-auto">
           <p className="text-[11.5px] text-ink/50 mb-3">
             {items.length} {items.length === 1 ? "item" : "itens"}
