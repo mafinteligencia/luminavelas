@@ -386,7 +386,7 @@ const Catalog = () => {
                       alt=""
                       loading="lazy"
                       wrapperClassName="h-14 w-14 shrink-0 rounded-2xl bg-white/15 ring-1 ring-white/25 sm:h-[72px] sm:w-[72px]"
-                      className="h-full w-full rounded-2xl object-cover"
+                      className={`h-full w-full rounded-2xl ${id === "natal-bombom-morango" ? "object-contain bg-creme-deep" : "object-cover"}`}
                     />
                   ) : null;
                 })}

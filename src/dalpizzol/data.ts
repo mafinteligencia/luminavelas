@@ -98,7 +98,7 @@ export const NATAL_PRODUCTS: Product[] = [
   { id: "natal-caseirinho-nozes", name: "Caseirinho de Nozes", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-caseirinho-nozes.webp", category: "natal", price: 48 },
   { id: "natal-banoffe", name: "Banoffe", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-banoffe.webp", category: "natal", price: 145 },
   { id: "natal-pave", name: "Pavê", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-pave.webp", category: "natal", price: 145 },
-  { id: "natal-bombom-morango", name: "Bombom de Morango", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-bombom-morango.webp", category: "natal", price: 160 },
+  { id: "natal-bombom-morango", name: "Bombom de Morango", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-bombom-morango-completa.webp", category: "natal", price: 160 },
   { id: "natal-cheesecake", name: "Cheesecake", desc: "Cardápio de Natal 2026.", img: "/catalog/natal-cheesecake.webp", category: "natal", price: 180 },
 ];
 
