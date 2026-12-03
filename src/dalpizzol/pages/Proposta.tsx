@@ -42,7 +42,7 @@ const marqueeStyles = [
 ].join("\n");
 
 const whatsappHref =
-  "https://wa.me/5548991338766?text=" +
+  "https://wa.me/5548996885333?text=" +
   encodeURIComponent("Olá! Quero alinhar a proposta de Natal 2026 da Doceria Dalpizzol.");
 
 const offers: Offer[] = [
@@ -50,9 +50,9 @@ const offers: Offer[] = [
     number: "01",
     label: "Ponto de venda",
     title: "Adesivo de porta",
-    description: "QR Code leva direto ao site oficial da Dalpizzol.",
+    description: "QR Code para o site.",
     price: "R$ 147",
-    note: "A4 · português, inglês e espanhol",
+    note: "A4 · 3 idiomas",
     icon: QrCode,
     visual: "door",
   },
@@ -60,7 +60,7 @@ const offers: Offer[] = [
     number: "02",
     label: "Ponto de venda",
     title: "Placa de acrílico em L",
-    description: "Placa de balcão com QR Code para o site.",
+    description: "QR Code para o site.",
     price: "R$ 79",
     note: "10 × 15 cm",
     icon: Tag,
@@ -70,7 +70,7 @@ const offers: Offer[] = [
     number: "03",
     label: "Material impresso",
     title: "Cartões de visita",
-    description: "Contatos e endereço do site sempre à mão.",
+    description: "Contato e site à mão.",
     price: "R$ 129",
     note: "100 unidades · 9 × 5 cm",
     icon: CreditCard,
@@ -80,7 +80,7 @@ const offers: Offer[] = [
     number: "04",
     label: "Campanha digital",
     title: "Pack de Natal · 9 artes",
-    description: "Artes premium para Feed e Story.",
+    description: "Feed + Story.",
     price: "R$ 261",
     note: "9 × R$ 29",
     icon: Sparkles,
@@ -88,11 +88,11 @@ const offers: Offer[] = [
   },
   {
     number: "05",
-    label: "Cortesia no pacote completo",
+    label: "Bônus do pacote completo",
     title: "Ativação dos anúncios",
-    description: "Configuração e ativação da campanha incluídas.",
+    description: "Ativação gratuita no pacote completo.",
     price: "R$ 0",
-    note: "De R$ 500 · cortesia",
+    note: "De R$ 500 · grátis",
     icon: Megaphone,
     span: "xl:col-span-3",
   },
@@ -268,7 +268,7 @@ const Proposta = () => {
               <span className="italic text-[#e5c977]">ao digital.</span>
             </h1>
             <p className="mt-6 max-w-[48ch] text-[14px] leading-[1.8] text-[#e8ddc6]/75 sm:text-[16px]">
-              O site oficial já pode aparecer na bio, no WhatsApp e nos posts da Dalpizzol.
+              Divulgue o site oficial na bio, no WhatsApp e nos seus materiais.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#materiais" className="inline-flex items-center gap-2 rounded-full bg-[#8f2027] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[.13em] text-[#fff1d1] shadow-[0_12px_35px_rgba(85,13,21,.35)] transition hover:bg-[#a42b32]">
@@ -288,9 +288,9 @@ const Proposta = () => {
               <span className="font-serif text-[18px] text-[#fff3d9] sm:text-[20px]">doceriadalpizzol.com.br</span>
             </a>
             <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#d4b36e]/20 pt-5 text-[10px] uppercase tracking-[.16em] text-[#d7c9ab]/70">
-              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> 5 frentes</span>
-              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> 9 artes de Natal</span>
-              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> QR Code para o site</span>
+              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> Loja</span>
+              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> 9 artes</span>
+              <span className="inline-flex items-center gap-2"><Check size={13} className="text-[#d9bb70]" /> QR Code</span>
             </div>
           </div>
 
@@ -326,7 +326,7 @@ const Proposta = () => {
               </h2>
             </div>
             <p className="max-w-[40ch] text-[13px] leading-[1.7] text-[#5a6258] sm:text-[14px]">
-              Materiais com QR Code, site e campanha de Natal.
+              Materiais, site e Natal.
             </p>
           </div>
 
@@ -351,9 +351,9 @@ const Proposta = () => {
               </span>
               <p className="max-w-[65ch] text-[12px] leading-[1.65] text-[#4c564a]">
                 <span className="font-serif text-[18px] text-[#263328]">Kit Essencial · R$ 199</span>
-                <span className="block">Adesivo A4 + placa de acrílico</span>
+                <span className="block">A4 + placa</span>
                 <span className="mt-2 block font-serif text-[18px] text-[#263328]">Kit Completo · R$ 299</span>
-                <span className="block">Kit Essencial + 100 cartões</span>
+                <span className="block">+ 100 cartões</span>
               </p>
             </div>
             <a href="#investimento" className="inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[.12em] text-[#6e2027] hover:text-[#a03636]">
@@ -368,11 +368,11 @@ const Proposta = () => {
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[.26em] text-[#d9bb70]">09 artes · Natal 2026</p>
             <h2 className="mt-3 max-w-[16ch] font-serif text-[37px] leading-[1.02] tracking-[-.025em] text-[#fff0d3] sm:text-[48px]">
-              Uma campanha para abrir o apetite.
+              Doces para celebrar.
             </h2>
           </div>
           <p className="max-w-[42ch] text-[13px] leading-[1.7] text-[#ded3ba]/75 sm:text-[14px]">
-            Toque em uma arte para ver o arquivo completo.
+            Toque para ampliar.
           </p>
         </div>
 
@@ -434,7 +434,7 @@ const Proposta = () => {
         </div>
 
         <p className="mx-auto mt-7 max-w-7xl px-5 text-[10px] uppercase tracking-[.15em] text-[#e4d3a8]/50 sm:px-8 lg:px-12">
-          Pack de Natal · 9 artes · R$ 261
+          9 artes · Feed + Story · R$ 261
         </p>
       </section>
 
@@ -445,10 +445,10 @@ const Proposta = () => {
               <Megaphone size={14} aria-hidden="true" /> 05 · Mídia paga
             </p>
             <h2 className="mt-4 max-w-[16ch] font-serif text-[40px] leading-[1.02] tracking-[-.025em] text-[#243126] sm:text-[52px]">
-              Anúncios prontos para ativar.
+              Ativação sem custo.
             </h2>
             <p className="mt-5 max-w-[55ch] text-[14px] leading-[1.8] text-[#596257]">
-              Configuração e ativação, normalmente R$ 500, por R$ 0 no pacote completo de Natal.
+              De R$ 500 · grátis no pacote completo.
             </p>
             <a href="https://doceriadalpizzol.com.br" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 font-serif text-[17px] text-[#742129] hover:underline">
               doceriadalpizzol.com.br <ArrowRight size={14} aria-hidden="true" />
@@ -459,12 +459,12 @@ const Proposta = () => {
             <p className="text-[10px] font-semibold uppercase tracking-[.23em] text-[#8b6637]">Ativação dos anúncios</p>
             <p className="mt-3 font-serif text-[38px] leading-none text-[#263328] sm:text-[44px]">R$ 0</p>
             <p className="mt-4 text-[12px] leading-[1.7] text-[#5f6659]">
-              De R$ 500 · cortesia no pacote completo.
+              Cortesia no pacote completo.
             </p>
             <div className="my-6 h-px bg-[#c7a45b]/45" />
             <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#8b6637]">Verba sugerida</p>
             <p className="mt-2 font-serif text-[25px] text-[#742129]">R$ 250 / semana</p>
-            <p className="mt-2 text-[11px] leading-relaxed text-[#69715d]">Paga às plataformas · separada do pacote.</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-[#69715d]">À parte · paga às plataformas.</p>
           </aside>
         </div>
       </section>
@@ -477,15 +477,15 @@ const Proposta = () => {
               R$ 560
             </h2>
             <p className="mt-4 max-w-[65ch] text-[13px] leading-[1.75] text-[#ded3ba]/75">
-              Kit Completo R$ 299 + pack de 9 artes R$ 261. Ativação dos anúncios: R$ 0.
+              Kit Completo R$ 299 + 9 artes R$ 261.
             </p>
           </div>
           <a href={whatsappHref} target="_blank" rel="noreferrer" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#8f2027] px-7 py-4 text-[11px] font-semibold uppercase tracking-[.12em] text-[#fff1d1] shadow-[0_14px_38px_rgba(85,13,21,.35)] transition hover:bg-[#a42b32]">
-            <MessageCircle size={17} aria-hidden="true" /> Quero este pacote
+            <MessageCircle size={17} aria-hidden="true" /> Fechar pelo WhatsApp
           </a>
           <a href="https://doceriadalpizzol.com.br" target="_blank" rel="noreferrer" className="md:col-span-2 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-[#d9bb70]/30 px-5 py-3 text-center font-serif text-[17px] text-[#f4e8cc] hover:bg-white/[.05]">
-            O link oficial da Dalpizzol: <span className="text-[#e5ca82]">doceriadalpizzol.com.br</span>
-            <span className="w-full text-[9px] font-sans uppercase tracking-[.18em] text-[#ded3ba]/60">Bio do Instagram · WhatsApp · posts</span>
+            Link oficial: <span className="text-[#e5ca82]">doceriadalpizzol.com.br</span>
+            <span className="w-full text-[9px] font-sans uppercase tracking-[.18em] text-[#ded3ba]/60">Bio · WhatsApp · posts</span>
           </a>
         </div>
       </section>
