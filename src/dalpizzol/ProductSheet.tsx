@@ -53,7 +53,12 @@ export const ProductSheet = ({
                   src={product.img}
                   alt={product.name}
                   decoding="async"
-                  className="w-full h-56 sm:h-72 md:h-[min(68svh,560px)] md:min-h-[320px] md:max-h-[560px] object-cover rounded-3xl ring-1 ring-dourado/30 outline outline-[5px] outline-white/70"
+                  className={cn(
+                    "w-full h-56 sm:h-72 md:h-[min(68svh,560px)] md:min-h-[320px] md:max-h-[560px] rounded-3xl ring-1 ring-dourado/30 outline outline-[5px] outline-white/70",
+                    product.id === "natal-bombom-morango"
+                      ? "object-contain bg-creme-deep"
+                      : "object-cover",
+                  )}
                 />
               </picture>
               <DrawerClose asChild>
@@ -128,6 +133,15 @@ export const ProductSheet = ({
                 </div>
               )}
 
+              {!product.sizes && product.price !== undefined && (
+                <div className="mt-5 flex items-center justify-between rounded-2xl bg-salvia/15 px-4 py-3">
+                  <span className="text-[12px] text-ink/65">Valor no cardápio</span>
+                  <strong className="text-[15px] text-salvia-deep">
+                    R$ {product.price.toFixed(2).replace(".", ",")}
+                  </strong>
+                </div>
+              )}
+
               <div className="mt-5 flex items-center justify-between">
                 <p className="text-[12px] font-semibold text-marrom-deep">
                   Quantidade
@@ -153,8 +167,8 @@ export const ProductSheet = ({
               </div>
 
               <p className="mt-4 text-[11.5px] text-ink/50 leading-relaxed">
-                Valores por tamanho conforme catálogo. Confirme disponibilidade
-                e prazo pelo WhatsApp.
+                Valores conforme cardápio. Confirme disponibilidade e prazo pelo
+                WhatsApp.
               </p>
 
               <div className="mt-4 grid gap-2.5">
@@ -190,3 +204,4 @@ export const ProductSheet = ({
     </Drawer>
   );
 };
+
