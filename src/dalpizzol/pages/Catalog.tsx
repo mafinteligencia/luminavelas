@@ -411,45 +411,25 @@ const Catalog = () => {
               </button>
             )}
           </label>
-          <div className="relative mt-6 overflow-hidden rounded-[28px] bg-salvia-deep text-creme shadow-[0_18px_42px_rgba(69,65,50,0.18)]">
-            <div className="pointer-events-none absolute inset-0">
-              <FloralPattern color="#F2EDDC" opacity={0.12} />
-            </div>
-            <div className="relative grid gap-5 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-creme/75">
-                  Edição especial · Natal 2026
-                </p>
-                <h2 className="mt-2 max-w-xl font-serif text-[23px] leading-tight text-creme sm:text-[29px]">
-                  Os doces de Natal já estão no cardápio
-                </h2>
-                <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-creme/80 sm:text-[13px]">
-                  Explore os sabores da temporada e escolha seus favoritos. Encomendas até 18 de dezembro.
-                </p>
-                <button
-                  type="button"
-                  onClick={showChristmasMenu}
-                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-creme px-4 py-2 text-[12px] font-semibold text-salvia-deep transition hover:bg-white"
-                >
-                  Ver doces de Natal <span aria-hidden="true">→</span>
-                </button>
-              </div>
-              <div className="flex items-center gap-2" aria-hidden="true">
-                {["natal-bombom-morango", "natal-mini-panetone-ninho", "natal-caixa-docinhos-gourmet"].map((id) => {
-                  const product = productById(id);
-                  return product?.img ? (
-                    <Img
-                      key={id}
-                      src={product.img}
-                      alt=""
-                      loading="lazy"
-                      wrapperClassName="h-14 w-14 shrink-0 rounded-2xl bg-white/15 ring-1 ring-white/25 sm:h-[72px] sm:w-[72px]"
-                      className={`h-full w-full rounded-2xl ${id === "natal-bombom-morango" ? "object-contain bg-creme-deep" : "object-cover"}`}
-                    />
-                  ) : null;
-                })}
-              </div>
-            </div>
+          <div className="relative mt-6 flex justify-center rounded-[28px] border border-dourado/30 bg-[#20251a] p-2 shadow-[0_18px_42px_rgba(69,65,50,0.18)] sm:p-4">
+            <button
+              type="button"
+              onClick={showChristmasMenu}
+              aria-label="Abrir o cardápio de Natal 2026"
+              className="flex w-full items-center justify-center rounded-[22px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dourado"
+            >
+              <img
+                src="/campaign/natal-2026-capa.webp"
+                alt="Capa de Natal 2026 da Doceria Dalpizzol com Gláucia e Dani, uma caixa de doces e o convite Conheça o catálogo."
+                width={941}
+                height={1672}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="block h-auto w-auto max-w-full object-contain"
+                style={{ maxHeight: "min(78svh, 760px)" }}
+              />
+            </button>
           </div>
         </div>
       </section>
